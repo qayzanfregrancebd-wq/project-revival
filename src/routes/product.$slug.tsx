@@ -66,6 +66,7 @@ function ProductPage() {
   const product = products.find((p) => p.slug === slug);
   const [choice, setChoice] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
+  const [shown, setShown] = useState<string | null>(null);
 
   if (!product) return <Missing />;
 
@@ -75,6 +76,8 @@ function ProductPage() {
   const price = sale?.price ?? size?.price ?? 0;
   const label = size ? `${product.name} ${size.ml}ml decant` : product.name;
   const soldOut = !size || size.stock <= 0;
+  // Shows the main picture unless the visitor picked another one of this perfume.
+  const picture = shown && product.images.includes(shown) ? shown : null;
   const addToBag = () => {
     if (size) add(product.id, size.id, label, qty);
   };
@@ -89,9 +92,23 @@ function ProductPage() {
         <div className="relative md:sticky md:top-24 md:self-start">
           <div className="relative aspect-square overflow-hidden border border-border bg-linear-to-b from-secondary to-background md:aspect-[4/5]">
             <div className="smoke left-[10%] top-[10%] size-[80%]" />
-            <ProductPic product={product} sizes="(max-width: 768px) 92vw, 45vw" priority className="absolute inset-0 size-full object-contain p-[12%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]" />
+            <ProductPic product={picture ? { ...product, imageUrl: picture } : product} sizes="(max-width: 768px) 92vw, 45vw" priority className="absolute inset-0 size-full object-contain p-[12%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)]" />
             {sale ? <DiscountBadge label={discountLabel(sale.offer)} className="absolute left-3 top-3" /> : null}
           </div>
+          {product.images.length > 1 ? (
+            <ul className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]" aria-label="More pictures">
+              {product.images.map((url, i) => {
+                const on = picture ? picture === url : i === 0;
+                return (
+                  <li key={url} className="shrink-0">
+                    <button type="button" aria-label={`Show picture ${i + 1}`} aria-pressed={on} onClick={() => setShown(url)} className={`relative block size-16 border bg-secondary ${on ? "border-copper" : "border-border hover:border-copper/60"}`}>
+                      <img src={url} alt="" loading="lazy" className="absolute inset-0 size-full object-contain p-1" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
         </div>
 
         <div className="min-w-0">

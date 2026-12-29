@@ -5,11 +5,13 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { IMAGE_KEYS } from "@/lib/images";
 import { formatTaka } from "@/lib/pricing";
+import { ProductImagesField, type DraftImage } from "./ProductImagesField";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
 
-type ProductRow = Tables<"products"> & { product_sizes: Tables<"product_sizes">[] };
+type ProductRow = Tables<"products"> & { product_sizes: Tables<"product_sizes">[]; product_images: Tables<"product_images">[] };
+const sortedImages = (p: ProductRow): DraftImage[] =>
+  [...p.product_images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.position - b.position).map((i) => ({ media_id: i.media_id, url: i.url }));
 const CATEGORIES = [{ value: "designer", label: "Designer & Niche" }, { value: "middle_eastern", label: "Middle Eastern" }];
 const SCENTS = ["Woody", "Oriental", "Fresh", "Gourmand", "Floral"].map((s) => ({ value: s, label: s }));
 const DEFAULT_SIZES = [3, 6, 10, 15, 30];
@@ -30,8 +32,9 @@ const blank = () => ({
   scent_family: "Woody",
   notes: "",
   description: "",
-  image_key: "bottle-signature",
-  image_url: "",
+  images: [] as DraftImage[],
+  /** A picture link saved before uploads existed; kept until pictures are uploaded. */
+  legacy_url: "",
   is_featured: false,
   is_active: true,
   sizes: DEFAULT_SIZES.map((ml): SizeDraft => ({ id: null, ml: String(ml), price: "", stock: "0" })),
@@ -47,7 +50,7 @@ export function ProductsAdmin() {
   const products = useQuery({
     queryKey: ["admin", "products"],
     queryFn: async () => {
-      const { data, error: e } = await supabase.from("products").select("*, product_sizes(*)").order("name").order("id");
+      const { data, error: e } = await supabase.from("products").select("*, product_sizes(*), product_images(*)").order("name").order("id");
       if (e) throw e;
       return data as ProductRow[];
     },
@@ -59,7 +62,6 @@ export function ProductsAdmin() {
 
   const save = useMutation({
     mutationFn: async (d: Draft) => {
-      const url = d.image_url.trim();
       const row = {
         name: d.name.trim(),
         slug: slugify(d.slug || d.name),
@@ -68,8 +70,6 @@ export function ProductsAdmin() {
         scent_family: d.scent_family,
         notes: d.notes.trim(),
         description: d.description.trim(),
-        image_key: d.image_key,
-        image_url: url || null,
         is_featured: d.is_featured,
         is_active: d.is_active,
       };
@@ -81,6 +81,11 @@ export function ProductsAdmin() {
         const { data, error: e } = await supabase.from("products").insert(row).select("id").single();
         if (e) throw e;
         id = data.id;
+      }
+      // The first picture becomes the main one; the database copies it to the shop. An older picture link is left alone until pictures are uploaded.
+      if (d.images.length > 0 || !d.legacy_url) {
+        const { error: e } = await supabase.rpc("set_product_images", { _product_id: id, _images: d.images.map((i) => ({ media_id: i.media_id ?? "", url: i.url })) });
+        if (e) throw e;
       }
       // Sizes with a price are kept; rows left without a price are removed.
       const keep = d.sizes.filter((s) => num(s.ml) > 0 && num(s.price) > 0);
@@ -124,7 +129,6 @@ export function ProductsAdmin() {
     if (draft.name.trim().length < 2) return setError("Enter the perfume name.");
     const hasSize = draft.sizes.some((s) => num(s.ml) > 0 && num(s.price) > 0);
     if (!hasSize) return setError("Add at least one decant size with a price.");
-    if (draft.image_url.trim() && !/^https:\/\//.test(draft.image_url.trim())) return setError("The image link must start with https://");
     save.mutate(draft);
   };
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d));
@@ -144,10 +148,13 @@ export function ProductsAdmin() {
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {products.data?.map((p) => (
           <li key={p.id} className="grid min-w-0 content-start gap-2 border border-border bg-card p-4">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3">
+              <div className="relative size-14 shrink-0 border border-border bg-secondary">
+                {p.image_url ? <img src={p.image_url} alt="" loading="lazy" className="absolute inset-0 size-full object-contain" /> : null}
+              </div>
               <div className="min-w-0">
                 <h3 className="truncate font-display text-2xl text-cream">{p.name}</h3>
-                <p className="text-xs text-muted-foreground">{p.brand}</p>
+                <p className="text-xs text-muted-foreground">{p.brand} · {p.product_images.length === 0 ? "No pictures" : `${p.product_images.length} picture${p.product_images.length === 1 ? "" : "s"}`}</p>
               </div>
               {!p.is_active ? <span className="shrink-0 self-start border border-border px-2 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">Hidden</span> : null}
             </div>
@@ -171,8 +178,8 @@ export function ProductsAdmin() {
                     scent_family: p.scent_family,
                     notes: p.notes,
                     description: p.description,
-                    image_key: p.image_key,
-                    image_url: p.image_url ?? "",
+                    images: sortedImages(p),
+                    legacy_url: p.product_images.length === 0 ? (p.image_url ?? "") : "",
                     is_featured: p.is_featured,
                     is_active: p.is_active,
                     sizes: [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => ({ id: s.id, ml: String(s.size_ml), price: String(s.price), stock: String(s.stock) })),
@@ -236,14 +243,8 @@ export function ProductsAdmin() {
               </div>
             </fieldset>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Labeled label="Picture">
-                <Pick label="Picture" value={draft.image_key} onChange={(v) => set("image_key", v)} options={IMAGE_KEYS.map((k) => ({ value: k, label: k }))} />
-              </Labeled>
-              <Labeled label="Or picture link" hint="Optional. A link starting with https://">
-                <input className="field" type="url" maxLength={500} value={draft.image_url} onChange={(e) => set("image_url", e.target.value)} />
-              </Labeled>
-            </div>
+            <ProductImagesField images={draft.images} onChange={(next) => set("images", next)} />
+            {draft.legacy_url && draft.images.length === 0 ? <p className="text-xs text-muted-foreground">This perfume still uses an older picture link. Uploading a picture replaces it.</p> : null}
             <div className="flex flex-wrap gap-x-8 gap-y-2">
               <label className="flex min-h-11 items-center gap-3 text-sm text-cream">
                 <Switch checked={draft.is_active} onCheckedChange={(on) => set("is_active", on)} aria-label="Visible in the shop" />

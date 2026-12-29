@@ -22,6 +22,8 @@ export interface Product {
   description: string;
   imageKey: string;
   imageUrl: string | null;
+  /** Uploaded pictures, main one first. Empty when the perfume has none. */
+  images: string[];
   isFeatured: boolean;
   /** Decant sizes: the only thing sold. A perfume without sizes cannot be bought. */
   sizes: ProductSize[];

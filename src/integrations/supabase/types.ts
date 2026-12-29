@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      media: {
+        Row: {
+          bucket: string
+          content_type: string
+          created_at: string
+          folder: string
+          id: string
+          name: string
+          path: string
+          size_bytes: number
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket?: string
+          content_type?: string
+          created_at?: string
+          folder?: string
+          id?: string
+          name: string
+          path: string
+          size_bytes?: number
+          url: string
+        }
+        Update: {
+          bucket?: string
+          content_type?: string
+          created_at?: string
+          folder?: string
+          id?: string
+          name?: string
+          path?: string
+          size_bytes?: number
+          url?: string
+        }
+        Relationships: []
+      }
       newsletter_subscribers: {
         Row: {
           created_at: string
@@ -168,6 +205,52 @@ export type Database = {
         }
         Relationships: []
       }
+      product_images: {
+        Row: {
+          created_at: string
+          id: string
+          is_primary: boolean
+          media_id: string | null
+          position: number
+          product_id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          media_id?: string | null
+          position?: number
+          product_id: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_primary?: boolean
+          media_id?: string | null
+          position?: number
+          product_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_sizes: {
         Row: {
           id: string
@@ -308,6 +391,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      set_product_images: {
+        Args: { _images: Json; _product_id: string }
+        Returns: undefined
       }
     }
     Enums: {

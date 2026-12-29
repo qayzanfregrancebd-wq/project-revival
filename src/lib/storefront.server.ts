@@ -22,7 +22,7 @@ export function publicClient(): Db {
 
 export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers: Offer[]; settings: Settings }> {
   const [p, o, s] = await Promise.all([
-    db.from("products").select("*, product_sizes(id, size_ml, price, stock)").eq("is_active", true).order("created_at").order("id"),
+    db.from("products").select("*, product_sizes(id, size_ml, price, stock), product_images(url, position, is_primary)").eq("is_active", true).order("created_at").order("id"),
     db.from("offers").select("*, offer_products(product_id)").eq("is_active", true).order("created_at").order("id"),
     db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
   ]);
@@ -41,6 +41,7 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       description: r.description,
       imageKey: r.image_key,
       imageUrl: r.image_url,
+      images: [...r.product_images].sort((x, y) => Number(y.is_primary) - Number(x.is_primary) || x.position - y.position).map((x) => x.url),
       isFeatured: r.is_featured,
       sizes: r.product_sizes
         .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: z.stock }))

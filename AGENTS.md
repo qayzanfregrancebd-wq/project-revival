@@ -35,3 +35,5 @@ use the editor.
 - Admin rights live only in `public.user_roles` (plain user id, no link to `auth.users`) and are checked with `has_role` in row-level rules. Grant a role by migration only; no code path may let a user promote themselves. Why: prevents privilege escalation.
 - Prices, offers, delivery and stock are recalculated on the server in `src/lib/storefront.functions.ts` from the database; the browser's totals are never trusted.
 - Store images are Lovable asset pointers under `src/assets`, mapped by name in `src/lib/images.ts`.
+- Admin-uploaded pictures go to the private `product-images` storage bucket through `uploadImage` in `src/lib/media.ts`, are recorded in `public.media`, and are shown to visitors through `/api/media/<path>` (`src/routes/api/media.$.ts`). Why: public buckets are blocked in this workspace, and one library keeps pictures reusable.
+- A perfume's pictures live in `public.product_images` (saved with the `set_product_images` function, first = main); a trigger copies the main one into `products.image_url`, which the storefront reads. Never write `products.image_url` from app code.

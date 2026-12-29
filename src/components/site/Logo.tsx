@@ -15,8 +15,8 @@ export function Logo({ className = "h-12", eager = false }: { className?: string
       }}
       src={logo.url}
       alt="Qayzan Fragrance"
-      width={568}
-      height={417}
+      width={750}
+      height={561}
       draggable={false}
       className={`w-auto ${className}`}
       onError={() => setFailed(true)}
