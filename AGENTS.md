@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+# Project rules
+
+- Sign-in uses Lovable Auth hosted pages (`lovable.auth`), never `supabase.auth`. Why: Lovable Auth owns identity here; supabase.auth returns no user.
+- Admin rights live only in `public.user_roles` (plain user id, no link to `auth.users`) and are checked with `has_role` in row-level rules. Grant a role by migration only; no code path may let a user promote themselves. Why: prevents privilege escalation.
+- Prices, offers, delivery and stock are recalculated on the server in `src/lib/storefront.functions.ts` from the database; the browser's totals are never trusted.
+- Store images are Lovable asset pointers under `src/assets`, mapped by name in `src/lib/images.ts`.

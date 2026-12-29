@@ -39,6 +39,9 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-price: "Jost", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -59,6 +62,11 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-copper: var(--copper);
+  --color-cream: var(--cream);
+  --color-champagne: var(--champagne);
+  --color-rouge: var(--rouge);
+  --color-rouge-deep: var(--rouge-deep);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -74,85 +82,533 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Qayzan: one dark theme. #0d0806 background, #d4a07a copper, cream text, deep red for Bois Rouge. */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-}
-
-.dark {
   color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
+  --radius: 0.25rem;
+  --copper: oklch(0.752 0.079 61);
+  --cream: oklch(0.93 0.026 82);
+  --champagne: oklch(0.88 0.06 84);
+  --rouge: oklch(0.43 0.15 22);
+  --rouge-deep: oklch(0.24 0.085 22);
+  --background: oklch(0.142 0.012 48);
+  --foreground: var(--cream);
+  --card: oklch(0.18 0.014 50);
+  --card-foreground: var(--cream);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --primary: var(--copper);
+  --primary-foreground: oklch(0.142 0.012 48);
+  --secondary: oklch(0.22 0.016 52);
+  --secondary-foreground: var(--cream);
+  --muted: oklch(0.22 0.016 52);
+  --muted-foreground: oklch(0.74 0.03 75);
+  --accent: oklch(0.27 0.03 58);
+  --accent-foreground: var(--cream);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.98 0.01 80);
+  --border: oklch(0.752 0.079 61 / 20%);
+  --input: oklch(0.752 0.079 61 / 32%);
+  --ring: var(--copper);
+  --chart-1: var(--copper);
+  --chart-2: var(--rouge);
+  --chart-3: var(--cream);
+  --chart-4: oklch(0.6 0.06 60);
+  --chart-5: oklch(0.45 0.05 55);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--cream);
+  --sidebar-primary: var(--copper);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--cream);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--copper);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
-
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  img {
+    user-select: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 3px;
+  }
+  /* 16px form text so iPhone and iPad never zoom into a field. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Page width: capped on very large screens, fluid gutters everywhere else. */
+@utility wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4.2vw, 4.5rem);
+}
+
+@utility eyebrow {
+  font-size: clamp(0.66rem, 0.6rem + 0.25vw, 0.8rem);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--copper);
+  font-weight: 400;
+}
+
+/* Prices: clear, even-width numbers, with a taka sign that matches them. */
+@utility price {
+  font-family: var(--font-price);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.01em;
+  & s {
+    font-weight: 400;
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--copper);
+  color: var(--background);
+  background: var(--copper);
+  transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out), opacity 0.3s;
+  cursor: pointer;
+  &:hover,
+  &:active {
+    background: transparent;
+    color: var(--copper);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-ghost {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  color: var(--cream);
+  transition: border-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  cursor: pointer;
+  &:hover,
+  &:active {
+    border-color: var(--copper);
+    color: var(--copper);
+  }
+}
+
+/* Text link with an arrow and an underline that draws in. */
+@utility link-arrow {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream);
+  transition: color 0.4s var(--ease-out);
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.55rem;
+    height: 1px;
+    background: var(--copper);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out);
+  }
+  &:hover,
+  &:active,
+  &:focus-visible {
+    color: var(--copper);
+  }
+  &:hover::after,
+  &:active::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+@utility nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+  color: var(--cream);
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.6rem;
+    height: 1px;
+    background: var(--copper);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-out);
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  &[data-status="active"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.65rem 0.9rem;
+  background: oklch(1 0 0 / 3%);
+  border: 1px solid var(--input);
+  border-radius: 2px;
+  color: var(--cream);
+  font-size: 16px;
+  font-weight: 300;
+  transition: border-color 0.3s;
+  &::placeholder {
+    color: oklch(0.74 0.03 75 / 60%);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--copper);
+  }
+}
+
+/* Champagne-to-copper fill for discount marks. */
+@utility gold-fill {
+  background: linear-gradient(120deg, var(--champagne), var(--copper));
+  color: var(--background);
+}
+
+/* Soft warm light behind the bottles on an offer card. */
+@utility offer-stage {
+  background:
+    radial-gradient(ellipse 62% 56% at 50% 64%, oklch(0.752 0.079 61 / 30%), transparent 74%),
+    linear-gradient(to bottom, var(--secondary), var(--card));
+}
+
+/* Small glowing dot shown beside "Offers" while an offer is running. */
+@utility glow-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--copper);
+  box-shadow: 0 0 8px 2px oklch(0.752 0.079 61 / 70%);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    border: 1px solid var(--copper);
+    animation: dot-ping 2.2s var(--ease-out) infinite;
+  }
+}
+
+/* Light sweep across a card on hover, tap or keyboard focus. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, oklch(0.93 0.026 82 / 16%), transparent);
+    transform: translateX(-140%) skewX(-18deg);
+    pointer-events: none;
+  }
+  &:hover::before,
+  &:active::before,
+  &:focus-within::before {
+    transform: translateX(360%) skewX(-18deg);
+    transition: transform 1.1s var(--ease-out);
+  }
+}
+
+/* Copper frame that draws in around a card. */
+@utility frame-draw {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border: 1px solid var(--copper);
+    opacity: 0;
+    transform: scale(0.94);
+    transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out);
+    pointer-events: none;
+  }
+  &:hover::after,
+  &:active::after,
+  &:focus-within::after,
+  &[data-active="true"]::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Scroll reveals. Hidden until the reveal observer adds data-in; visible without JavaScript and with reduced motion. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 1.5rem, 0);
+  transition:
+    opacity 0.8s var(--ease-out) var(--d, 0s),
+    transform 0.8s var(--ease-out) var(--d, 0s);
+  will-change: opacity, transform;
+}
+[data-reveal="fade"] {
+  transform: none;
+}
+[data-reveal="pop"] {
+  transform: scale(0.6);
+}
+[data-reveal="line"] {
+  transform: translate3d(0, 110%, 0);
+}
+[data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+/* Image mask reveal: a dark panel slides away while the picture settles. */
+.mask-reveal {
+  position: relative;
+  overflow: hidden;
+}
+.mask-reveal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--background);
+  transform-origin: top;
+  transition: transform 0.9s var(--ease-out) var(--d, 0s);
+}
+.mask-reveal[data-in]::before,
+[data-in] .mask-reveal::before {
+  transform: scaleY(0);
+}
+
+/* Safety net: if the reveal script has not started after a few seconds, everything shows by itself. */
+html:not([data-fx]) [data-reveal] {
+  animation: reveal-failsafe 0.6s var(--ease-out) 4s forwards;
+}
+html:not([data-fx]) .mask-reveal::before {
+  animation: mask-failsafe 0.6s var(--ease-out) 4s forwards;
+}
+
+/* Opacity only: a transform here would break the pinned sections, which then scroll away and leave a blank screen. */
+.page-enter {
+  animation: page-in 0.6s var(--ease-out);
+}
+
+/* Preloader: logo scales in, copper line fills, curtain slides up. Runs in CSS so it never waits for scripts. */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  animation: curtain-up 0.9s cubic-bezier(0.76, 0, 0.24, 1) 1.45s forwards;
+}
+.preloader-logo {
+  animation: logo-in 1s var(--ease-out) both;
+}
+.preloader-line {
+  transform-origin: left;
+  animation: line-fill 1.25s var(--ease-out) 0.15s both;
+}
+
+.smoke {
+  position: absolute;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, oklch(0.752 0.079 61 / 26%), transparent);
+  filter: blur(40px);
+  animation: smoke-drift 22s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.ember {
+  position: absolute;
+  bottom: -2%;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: oklch(0.82 0.12 65);
+  box-shadow: 0 0 6px 1px oklch(0.752 0.079 61 / 80%);
+  opacity: 0;
+  animation: ember-rise var(--t, 9s) linear var(--dl, 0s) infinite;
+  pointer-events: none;
+}
+.petal {
+  position: absolute;
+  top: -8%;
+  width: clamp(14px, 1.6vw, 26px);
+  aspect-ratio: 1 / 1.25;
+  border-radius: 80% 10% 80% 30%;
+  background: linear-gradient(140deg, oklch(0.5 0.19 22), oklch(0.28 0.12 20));
+  opacity: 0;
+  animation: petal-fall var(--t, 11s) linear var(--dl, 0s) infinite;
+  pointer-events: none;
+}
+.float-y {
+  animation: float-y 6s ease-in-out infinite alternate;
+}
+
+@keyframes reveal-failsafe {
+  to { opacity: 1; transform: none; }
+}
+@keyframes mask-failsafe {
+  to { transform: scaleY(0); }
+}
+@keyframes dot-ping {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes curtain-up {
+  to { transform: translate3d(0, -101%, 0); visibility: hidden; }
+}
+@keyframes logo-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes line-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes smoke-drift {
+  from { transform: translate3d(-6%, 4%, 0) scale(1); }
+  to { transform: translate3d(8%, -6%, 0) scale(1.25); }
+}
+@keyframes ember-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 30px), -70vh, 0); opacity: 0; }
+}
+@keyframes petal-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, -60px), 115vh, 0) rotate(420deg); opacity: 0; }
+}
+@keyframes float-y {
+  from { transform: translate3d(0, -8px, 0); }
+  to { transform: translate3d(0, 10px, 0); }
+}
+
+/* Phones and tablets: quicker reveals and lighter smoke. */
+@media (max-width: 1024.98px), (pointer: coarse) {
+  [data-reveal] {
+    transition-duration: 0.6s;
+    transition-delay: min(var(--d, 0s), 0.15s);
+  }
+  .mask-reveal::before {
+    transition-duration: 0.6s;
+    transition-delay: min(var(--d, 0s), 0.15s);
+  }
+  .smoke {
+    filter: blur(28px);
+    opacity: 0.55;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal][data-in] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .mask-reveal::before,
+  .preloader,
+  .ember,
+  .petal {
+    display: none;
+  }
+  .page-enter,
+  .smoke,
+  .float-y,
+  .glow-dot::after {
+    animation: none;
+  }
+  .shine::before {
+    display: none;
   }
 }

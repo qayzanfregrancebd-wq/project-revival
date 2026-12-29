@@ -1,0 +1,107 @@
+[
+  {
+    "capability": "code",
+    "source": "TanStack Start storefront in code archive: home, shop, decants, brands, our story, contact, product, bag, checkout, offers, admin",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Build OK, 14 tests pass, all pages return 200 and render in the browser"
+  },
+  {
+    "capability": "schema",
+    "source": "drizzle/migrations 0000_create_store + 0001_retire_full_bottle_price (8 tables, app_role enum, has_role, first-admin trigger)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Applied to Lovable Cloud (8 tables, has_role). user_roles no longer references auth.users; first-account-becomes-admin trigger dropped"
+  },
+  {
+    "capability": "records",
+    "source": "No record export in archive; only seed rows inside the migration (7 perfumes, 25 sizes, 5 sample offers, settings)",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Seed rows loaded (7 perfumes, 25 sizes, 5 sample offers, settings). Request CSV/JSON export of store tables from the old project's backend, or owner skips"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Email + password sign-in for the store admin; no users export in archive",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Replaced by Lovable Auth hosted sign-in (password, email code, Google, Lovable). Owner account exists and is admin; no export of other old users. Owner's own sign-in in preview not exercised"
+  },
+  {
+    "capability": "authorization",
+    "source": "user_roles + has_role; first account becomes admin; admin-only writes through row-level rules",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Signed-out /admin redirects to /auth; test account without role cannot manage; with admin role it read offers, perfumes, orders and saved settings. Temporary role removed"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "31 image pointers (logo, bottle photos, scenes) owned by another project; bytes not in archive",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "BLOCKED: 31 image pointers belong to another project and cannot be read from here. Owner to give the old site's published address or upload logo and photos; pictures render empty and the logo falls back to text until then"
+  },
+  {
+    "capability": "external providers",
+    "source": "Google Fonts links; WhatsApp wa.me links",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "Google Fonts load; WhatsApp links present (number empty, as in source)"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Server functions getStorefront, placeOrder, subscribeNewsletter; no /api routes",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Test order placed through checkout and seen in admin, then deleted and stock restored; newsletter sign-up not exercised"
+  },
+  {
+    "capability": "callbacks",
+    "source": "Email confirmation redirect to /auth",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Replaced by /api/auth/*; Sign in reaches the hosted /authorize page; errors return to /auth"
+  },
+  {
+    "capability": "webhooks",
+    "source": "None found",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "None found (cron-auth helper is unused template code)",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "payments",
+    "source": "Cash on Delivery only; no payment provider",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": ".env held only the old backend's public URL and publishable keys",
+    "outcome": "replace",
+    "status": "verified",
+    "next_action": "This project's Lovable Cloud values in .env; old .env not copied"
+  },
+  {
+    "capability": "cutover",
+    "source": "Old project and any domain pointing to it",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Owner publishes this project and moves any domain"
+  },
+  {
+    "capability": "verification",
+    "source": "-",
+    "outcome": "-",
+    "status": "pending",
+    "next_action": "Storefront, checkout and admin verified in browser; images and existing records outstanding"
+  }
+]

@@ -1,0 +1,70 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import type { DiscountType, Offer, OfferType, Product, Settings } from "./pricing";
+
+export type Db = SupabaseClient<Database>;
+
+/** Read-only client for public data; row-level rules decide what visitors can see. */
+export function publicClient(): Db {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const h = new Headers(init?.headers);
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        h.set("apikey", key);
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
+
+export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers: Offer[]; settings: Settings }> {
+  const [p, o, s] = await Promise.all([
+    db.from("products").select("*, product_sizes(id, size_ml, price, stock)").eq("is_active", true).order("created_at").order("id"),
+    db.from("offers").select("*, offer_products(product_id)").eq("is_active", true).order("created_at").order("id"),
+    db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+  ]);
+  if (p.error) throw new Error(p.error.message);
+  if (o.error) throw new Error(o.error.message);
+  if (s.error) throw new Error(s.error.message);
+  return {
+    products: p.data.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      name: r.name,
+      brand: r.brand,
+      category: r.category,
+      scentFamily: r.scent_family,
+      notes: r.notes,
+      description: r.description,
+      imageKey: r.image_key,
+      imageUrl: r.image_url,
+      isFeatured: r.is_featured,
+      sizes: r.product_sizes
+        .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: z.stock }))
+        .sort((x, y) => x.ml - y.ml),
+    })),
+    offers: o.data.map((r) => ({
+      id: r.id,
+      title: r.title,
+      description: r.description,
+      offerType: r.offer_type as OfferType,
+      discountType: r.discount_type as DiscountType,
+      discountValue: r.discount_value,
+      couponCode: r.coupon_code,
+      minOrderAmount: r.min_order_amount,
+      startsAt: r.starts_at,
+      endsAt: r.ends_at,
+      isActive: r.is_active,
+      isSample: r.is_sample,
+      productIds: r.offer_products.map((x) => x.product_id),
+    })),
+    settings: {
+      deliveryInside: s.data?.delivery_inside_dhaka ?? 0,
+      deliveryOutside: s.data?.delivery_outside_dhaka ?? 0,
+      whatsappNumber: s.data?.whatsapp_number ?? "",
+    },
+  };
+}

@@ -1,0 +1,1 @@
+insert into public.user_roles (user_id, role) values ('15b6616c-5635-4c3e-8fc3-e95888d53992', 'admin') on conflict (user_id, role) do nothing;
