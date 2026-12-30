@@ -5,7 +5,7 @@ import { MessageCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { CouponBox, TotalsList } from "@/components/site/BagSummary";
 import { EmptyState, PageHeader } from "@/components/site/PageHeader";
-import { whatsappLink } from "@/components/site/whatsapp";
+import { orderItemText, useSiteOrigin, whatsappLink } from "@/components/site/whatsapp";
 import { useCart } from "@/hooks/use-cart";
 import { useCartTotals } from "@/hooks/use-cart-totals";
 import { useStore } from "@/hooks/use-store";
@@ -30,6 +30,7 @@ function CheckoutPage() {
   const { items, coupon, clear, ready } = useCart();
   const { settings } = useStore();
   const router = useRouter();
+  const origin = useSiteOrigin();
   const [area, setArea] = useState<Area>("inside");
   const totals = useCartTotals(area);
   const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
@@ -37,7 +38,7 @@ function CheckoutPage() {
   const [placed, setPlaced] = useState<Placed | null>(null);
   const submitOrder = useServerFn(placeOrder);
 
-  const itemsText = totals.lines.map((l) => `• ${l.product.name} (${l.size.ml}ml decant) x ${l.qty}`).join("\n");
+  const itemsText = totals.lines.map((l) => orderItemText({ name: l.product.name, slug: l.product.slug, ml: l.size.ml, qty: l.qty, unitPrice: l.unitPrice }, origin)).join("\n");
 
   const mutation = useMutation({
     mutationFn: submitOrder,
@@ -85,7 +86,7 @@ function CheckoutPage() {
               {placed.discount > 0 ? ` You saved ${formatTaka(placed.discount)}.` : ""}
             </p>
             <div className="mt-6 grid gap-3">
-              <a href={whatsappLink(settings.whatsappNumber, msg)} target="_blank" rel="noreferrer" className="btn">
+              <a href={whatsappLink(settings.whatsappNumber, msg)} target="_blank" rel="noopener noreferrer" className="btn">
                 <MessageCircle className="size-4" /> Confirm on WhatsApp
               </a>
               <Link to="/shop" className="btn-ghost">
@@ -182,7 +183,7 @@ function CheckoutPage() {
               <button type="submit" disabled={mutation.isPending} className="btn w-full">
                 {mutation.isPending ? "Placing order…" : "Place order · Cash on Delivery"}
               </button>
-              <a href={waOrder} target="_blank" rel="noreferrer" className="btn-ghost w-full">
+              <a href={waOrder} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full">
                 <MessageCircle className="size-4" /> Order on WhatsApp instead
               </a>
               <p className="text-center text-xs text-muted-foreground">Prices and offers are confirmed again when you place the order.</p>

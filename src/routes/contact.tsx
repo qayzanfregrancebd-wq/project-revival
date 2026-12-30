@@ -24,7 +24,7 @@ function ContactPage() {
         <p>The fastest way to reach us is WhatsApp. Ask about a scent, a decant size or your order.</p>
       </PageHeader>
       <section className="wrap py-[clamp(3rem,6vw,6rem)] text-center">
-        <a href={whatsappLink(settings.whatsappNumber, "Hello Qayzan, I have a question.")} target="_blank" rel="noreferrer" className="btn" data-reveal>
+        <a href={whatsappLink(settings.whatsappNumber, "Hello Qayzan, I have a question.")} target="_blank" rel="noopener noreferrer" className="btn" data-reveal>
           <MessageCircle className="size-4" /> Message us on WhatsApp
         </a>
         <ul className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">

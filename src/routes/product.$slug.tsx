@@ -4,7 +4,7 @@ import { useState } from "react";
 import { meta } from "@/components/site/PageHeader";
 import { ProductPic } from "@/components/site/Pic";
 import { DiscountBadge, PriceTag } from "@/components/site/ProductCard";
-import { whatsappLink } from "@/components/site/whatsapp";
+import { orderItemText, useSiteOrigin, whatsappLink } from "@/components/site/whatsapp";
 import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
 import { discountLabel, formatTaka, MAX_QTY } from "@/lib/pricing";
@@ -63,6 +63,7 @@ function ProductPage() {
   const { slug } = Route.useParams();
   const { products, settings, saleOf } = useStore();
   const { add } = useCart();
+  const origin = useSiteOrigin();
   const product = products.find((p) => p.slug === slug);
   const [choice, setChoice] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
@@ -83,7 +84,9 @@ function ProductPage() {
   };
   const wa = whatsappLink(
     settings.whatsappNumber,
-    size ? `Hello Qayzan, I'd like to order: ${label} x ${qty} (${formatTaka(price)} each).` : `Hello Qayzan, when will ${product.name} decants be available?`,
+    size
+      ? `Hello Qayzan, I'd like to order:\n${orderItemText({ name: product.name, slug: product.slug, ml: size.ml, qty, unitPrice: price }, origin)}`
+      : `Hello Qayzan, when will ${product.name} decants be available?${origin ? `\n${origin}/product/${encodeURIComponent(product.slug)}` : ""}`,
   );
 
   return (
@@ -183,7 +186,7 @@ function ProductPage() {
                 </button>
               </>
             ) : null}
-            <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost flex-1 lg:flex-none">
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost flex-1 lg:flex-none">
               <MessageCircle className="size-4" /> {size ? "Order on WhatsApp" : "Ask on WhatsApp"}
             </a>
           </div>
