@@ -8,6 +8,7 @@ import { useStore } from "@/hooks/use-store";
 import { emailSchema } from "@/lib/order-schema";
 import { subscribeNewsletter } from "@/lib/storefront.functions";
 import { Logo } from "./Logo";
+import { SocialLinks } from "./SocialLinks";
 import { whatsappLink } from "./whatsapp";
 
 const QUICK = [
@@ -51,6 +52,7 @@ export function Footer() {
         <div data-reveal>
           <Logo className="h-20" />
           <p className="mt-5 text-sm text-muted-foreground">Your Identity. Your Fragrance.</p>
+          <SocialLinks facebookUrl={settings.facebookUrl} instagramUrl={settings.instagramUrl} />
         </div>
         <nav aria-label="Quick links" data-reveal style={{ "--d": "0.1s" } as React.CSSProperties}>
           <h2 className="font-sans text-sm font-medium text-cream">Quick Links</h2>
