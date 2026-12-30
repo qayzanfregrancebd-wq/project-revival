@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { DiscountType, Offer, OfferType, Product, Settings } from "./pricing";
+import { safeSocialUrl } from "./social";
 
 export type Db = SupabaseClient<Database>;
 
@@ -66,6 +67,8 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       deliveryInside: s.data?.delivery_inside_dhaka ?? 0,
       deliveryOutside: s.data?.delivery_outside_dhaka ?? 0,
       whatsappNumber: s.data?.whatsapp_number ?? "",
+      facebookUrl: safeSocialUrl("facebook", s.data?.facebook_url),
+      instagramUrl: safeSocialUrl("instagram", s.data?.instagram_url),
     },
   };
 }

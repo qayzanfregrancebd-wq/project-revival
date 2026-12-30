@@ -49,6 +49,9 @@ export interface Settings {
   deliveryInside: number;
   deliveryOutside: number;
   whatsappNumber: string;
+  /** Social page links; "" hides the icon. */
+  facebookUrl: string;
+  instagramUrl: string;
 }
 
 export interface CartItem {
