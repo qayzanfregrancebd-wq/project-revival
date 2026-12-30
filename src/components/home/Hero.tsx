@@ -27,7 +27,7 @@ export function Hero() {
   const [playing, setPlaying] = useState(false);
   const shown = useRef(0);
   const intro = useRef<gsap.core.Timeline | null>(null);
-  const touchX = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const slide = SLIDES[index] ?? SLIDES[0];
   const go = (d: number) => setIndex((i) => (i + d + SLIDES.length) % SLIDES.length);
 
@@ -99,14 +99,18 @@ export function Hero() {
   );
 
   const onTouchStart = (e: TouchEvent) => {
-    touchX.current = e.touches[0]?.clientX ?? null;
+    const t = e.touches[0];
+    touchStart.current = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
   };
   const onTouchEnd = (e: TouchEvent) => {
-    const start = touchX.current;
-    const end = e.changedTouches[0]?.clientX;
-    touchX.current = null;
-    if (start === null || end === undefined || Math.abs(end - start) < 45) return;
-    go(end < start ? 1 : -1);
+    const start = touchStart.current;
+    const end = e.changedTouches[0];
+    touchStart.current = null;
+    if (!start || !end) return;
+    const dx = end.clientX - start.x;
+    // Only a clearly sideways swipe turns the slide.
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(end.clientY - start.y) * 1.5) return;
+    go(dx < 0 ? 1 : -1);
   };
 
   const arrow = "grid size-11 place-items-center rounded-full border border-copper/50 text-copper transition-colors hover:bg-copper hover:text-background";
@@ -118,7 +122,7 @@ export function Hero() {
       aria-label="Featured fragrances"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      className="relative isolate flex min-h-[max(100svh,42rem)] items-center overflow-hidden pb-10 pt-24 lg:pb-0 lg:pt-20"
+      className="relative isolate flex touch-pan-y min-h-[max(100svh,42rem)] items-center overflow-hidden pb-10 pt-24 lg:pb-0 lg:pt-20"
     >
       <div data-rocks className="absolute -inset-[3%] -z-20">
         <Pic name="scene-hero" alt="" sizes="100vw" priority className="size-full object-cover" />
