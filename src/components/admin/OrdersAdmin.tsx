@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatTaka } from "@/lib/pricing";
+import { parseSocialUrl, SOCIAL_URL_MAX } from "@/lib/social";
 import { Labeled, num, Pick } from "./ui";
 
 const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"].map((s) => ({ value: s, label: s[0]?.toUpperCase() + s.slice(1) }));
@@ -94,17 +95,27 @@ export function SettingsAdmin() {
       return data;
     },
   });
-  const [form, setForm] = useState({ inside: "", outside: "", whatsapp: "" });
+  const [form, setForm] = useState({ inside: "", outside: "", whatsapp: "", facebook: "", instagram: "" });
   useEffect(() => {
-    if (settings.data) setForm({ inside: String(settings.data.delivery_inside_dhaka), outside: String(settings.data.delivery_outside_dhaka), whatsapp: settings.data.whatsapp_number });
+    if (settings.data) setForm({ inside: String(settings.data.delivery_inside_dhaka), outside: String(settings.data.delivery_outside_dhaka), whatsapp: settings.data.whatsapp_number, facebook: settings.data.facebook_url ?? "", instagram: settings.data.instagram_url ?? "" });
   }, [settings.data]);
+
+  // The link columns arrive with database/add-social-links.sql. Until then, the other settings must still save.
+  const socialReady = !!settings.data && "facebook_url" in settings.data && "instagram_url" in settings.data;
+  const facebook = parseSocialUrl("facebook", form.facebook);
+  const instagram = parseSocialUrl("instagram", form.instagram);
+  const [showErrors, setShowErrors] = useState(false);
 
   const save = useMutation({
     mutationFn: async () => {
+      const links = socialReady && facebook.ok && instagram.ok ? { facebook_url: facebook.url, instagram_url: instagram.url } : {};
+      // select().single() turns an update that the database rules silently skipped into an error.
       const { error } = await supabase
         .from("store_settings")
-        .update({ delivery_inside_dhaka: num(form.inside), delivery_outside_dhaka: num(form.outside), whatsapp_number: form.whatsapp.replace(/[^\d+]/g, "").slice(0, 20) })
-        .eq("id", 1);
+        .update({ delivery_inside_dhaka: num(form.inside), delivery_outside_dhaka: num(form.outside), whatsapp_number: form.whatsapp.replace(/[^\d+]/g, "").slice(0, 20), ...links })
+        .eq("id", 1)
+        .select("id")
+        .single();
       if (error) throw error;
     },
     onSuccess: async () => {
@@ -116,8 +127,18 @@ export function SettingsAdmin() {
   });
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (socialReady && (!facebook.ok || !instagram.ok)) {
+      setShowErrors(true);
+      toast.error("Check the social media links. Nothing was saved.");
+      return;
+    }
     save.mutate();
   };
+
+  const socialFields = [
+    { key: "facebook", label: "Facebook Page URL", placeholder: "https://www.facebook.com/myfragrancepage", result: facebook },
+    { key: "instagram", label: "Instagram Page URL", placeholder: "https://www.instagram.com/myfragrancepage/", result: instagram },
+  ] as const;
 
   if (settings.isLoading) return <p className="text-sm text-muted-foreground">Loading settings…</p>;
   return (
@@ -133,7 +154,34 @@ export function SettingsAdmin() {
           <input className="field" type="tel" inputMode="tel" maxLength={20} value={form.whatsapp} onChange={(e) => setForm((f) => ({ ...f, whatsapp: e.target.value }))} />
         </Labeled>
       </div>
-      <button type="submit" className="btn justify-self-start" disabled={save.isPending}>
+      {socialFields.map((s) => (
+        <div key={s.key} className="md:col-span-2">
+          <Labeled label={s.label} hint="Leave empty to hide the icon on the website.">
+            <input
+              className="field disabled:opacity-50"
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={SOCIAL_URL_MAX}
+              placeholder={s.placeholder}
+              disabled={!socialReady}
+              aria-invalid={showErrors && !s.result.ok}
+              value={form[s.key]}
+              onChange={(e) => setForm((f) => ({ ...f, [s.key]: e.target.value }))}
+            />
+          </Labeled>
+          {showErrors && !s.result.ok ? (
+            <p role="alert" className="mt-1.5 break-words text-xs text-destructive">
+              {s.result.error}
+            </p>
+          ) : null}
+        </div>
+      ))}
+      {settings.data && !socialReady ? (
+        <p className="text-sm text-muted-foreground md:col-span-2">Social links need a one-time database update before they can be saved. Your other settings save as usual.</p>
+      ) : null}
+      <button type="submit" className="btn justify-self-start" disabled={save.isPending || !settings.data}>
         {save.isPending ? "Saving…" : "Save settings"}
       </button>
     </form>
