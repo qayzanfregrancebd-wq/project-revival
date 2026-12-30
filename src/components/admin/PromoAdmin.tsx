@@ -82,7 +82,7 @@ function Form({ saved }: { saved: Promo }) {
         if (up.error) throw new Error("The poster upload failed. Please try again.");
       }
       try {
-        await writeRow({ enabled: d.enabled, image_path: path, frequency: d.frequency, delay_seconds: Math.min(120, num(d.delay)), starts_at: fromLocal(d.starts_at), ends_at: fromLocal(d.ends_at), pages: d.pages, device: d.device, include_checkout: d.include_checkout });
+        await writeRow({ enabled: d.enabled, image_path: path, frequency: d.frequency, delay_seconds: Math.min(120, num(d.delay)), starts_at: fromLocal(d.starts_at), ends_at: fromLocal(d.ends_at), pages: d.pages, show_desktop: d.show_desktop, show_tablet: d.show_tablet, show_mobile: d.show_mobile, include_checkout: d.include_checkout });
       } catch (e) {
         if (file && path) await removeFile(path);
         throw e;
@@ -144,10 +144,15 @@ function Form({ saved }: { saved: Promo }) {
         <Labeled label="Pages">
           <Pick label="Pages" value={d.pages} onChange={(v) => set({ pages: v as Promo["pages"] })} options={[{ value: "home", label: "Homepage only" }, { value: "all", label: "All public pages" }]} />
         </Labeled>
-        <Labeled label="Devices">
-          <Pick label="Devices" value={d.device} onChange={(v) => set({ device: v as Promo["device"] })} options={[{ value: "both", label: "Mobile and desktop" }, { value: "mobile", label: "Mobile only" }, { value: "desktop", label: "Desktop and tablet only" }]} />
-        </Labeled>
       </div>
+      <fieldset className="grid gap-2">
+        <legend className="eyebrow mb-2">Device Visibility</legend>
+        {(["desktop", "mobile", "tablet"] as const).map((k) => (
+          <label key={k} className="flex min-h-11 items-center gap-3 text-sm capitalize text-cream">
+            <Switch checked={d[`show_${k}`]} onCheckedChange={(v) => set({ [`show_${k}`]: v })} /> {k}: {d[`show_${k}`] ? "ON" : "OFF"}
+          </label>
+        ))}
+      </fieldset>
       <label className="flex min-h-11 items-center gap-3 text-sm text-cream">
         <Switch checked={d.include_checkout} onCheckedChange={(v) => set({ include_checkout: v })} /> Also show on cart, checkout and sign-in pages
       </label>
