@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Footer } from "@/components/site/Footer";
 import { Navbar } from "@/components/site/Navbar";
 import { Preloader } from "@/components/site/Preloader";
+import { PromoPopup } from "@/components/site/PromoPopup";
 import { RevealObserver, SmoothScroll } from "@/components/site/SiteEffects";
 import { CartProvider } from "@/hooks/use-cart";
 import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
@@ -142,6 +143,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <Footer />
+        <PromoPopup />
         <Toaster position="top-center" />
       </CartProvider>
       </AuthSessionProvider>
