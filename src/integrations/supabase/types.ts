@@ -343,20 +343,26 @@ export type Database = {
         Row: {
           delivery_inside_dhaka: number
           delivery_outside_dhaka: number
+          facebook_url: string
           id: number
+          instagram_url: string
           whatsapp_number: string
         }
         ComputedFields: never
         Insert: {
           delivery_inside_dhaka?: number
           delivery_outside_dhaka?: number
+          facebook_url?: string
           id?: number
+          instagram_url?: string
           whatsapp_number?: string
         }
         Update: {
           delivery_inside_dhaka?: number
           delivery_outside_dhaka?: number
+          facebook_url?: string
           id?: number
+          instagram_url?: string
           whatsapp_number?: string
         }
         Relationships: []
