@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useRef, type CSSProperties } from "react";
 import { Pic } from "@/components/site/Pic";
-import { EASE, gsap, MQ, useGsap } from "@/lib/motion";
+import { EASE, gsap, MQ, touchScrub, useGsap } from "@/lib/motion";
 
 const PETALS = Array.from({ length: 12 }, (_, i) => ({
   left: `${4 + ((i * 29) % 92)}%`,
@@ -11,7 +11,7 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
   dx: `${(i % 2 ? -1 : 1) * (40 + ((i * 17) % 80))}px`,
 }));
 
-/** Desktop: pinned while the giant text slides and the bottle turns from -12 to 8 degrees. Phones and tablets: no pin, simple reveals. */
+/** Held while the giant text slides and the bottle turns from -12 to 8 degrees, with shorter distances on phones and tablets. */
 export function BoisRouge() {
   const root = useRef<HTMLElement>(null);
   useGsap(root, (mm) => {
@@ -24,9 +24,13 @@ export function BoisRouge() {
         // The words only drift into place: they are readable from the moment the section is on screen.
         .fromTo("[data-copy] > *", { y: 34 }, { y: 0, stagger: 0.06, duration: 0.3, ease: EASE }, 0.05);
     });
-    mm.add(MQ.lite, () => {
-      gsap.from("[data-rouge-bottle]", { y: 60, rotate: -12, duration: 0.9, ease: EASE, scrollTrigger: { trigger: root.current, start: "top 95%" } });
-      gsap.from("[data-copy] > *", { y: 30, stagger: 0.1, duration: 0.8, ease: EASE, scrollTrigger: { trigger: "[data-copy]", start: "top 100%" } });
+    // Phones and tablets: the same sequence, with shorter distances. Turning the screen rebuilds it.
+    mm.add({ lite: MQ.lite, portrait: "(orientation: portrait)" }, (ctx) => {
+      if (!ctx.conditions?.["lite"] || !root.current) return;
+      const tl = gsap.timeline({ scrollTrigger: touchScrub(root.current) });
+      tl.fromTo("[data-giant]", { xPercent: 10 }, { xPercent: -10, ease: "none", duration: 1 }, 0)
+        .fromTo("[data-rouge-bottle]", { rotate: -12, y: 24, scale: 0.92 }, { rotate: 8, y: 0, scale: 1, ease: "none", duration: 1, force3D: true }, 0)
+        .fromTo("[data-copy] > *", { y: 22 }, { y: 0, stagger: 0.06, duration: 0.3, ease: EASE }, 0.05);
     });
   });
 

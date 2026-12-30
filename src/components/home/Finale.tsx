@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import { Pic } from "@/components/site/Pic";
-import { EASE, gsap, MQ, useGsap } from "@/lib/motion";
+import { EASE, gsap, MQ, touchScrub, useGsap } from "@/lib/motion";
 
 const WORDS = ["An", "experience", "beyond", "the", "senses."];
 
-/** Full-screen moment. Desktop: pinned, the bottle grows on scroll, then the line appears word by word. */
+/** Full-screen moment. All screens: held while the bottle grows on scroll, then the line appears word by word. */
 export function Finale() {
   const root = useRef<HTMLElement>(null);
   useGsap(root, (mm) => {
@@ -15,10 +15,13 @@ export function Finale() {
         // The line only drifts into place: it is readable from the moment the section is on screen.
         .fromTo("[data-finale-word]", { y: 26 }, { y: 0, stagger: 0.07, duration: 0.25, ease: EASE }, 0.15);
     });
-    mm.add(MQ.lite, () => {
-      const st = { trigger: root.current, start: "top 95%" };
-      gsap.from("[data-finale-bottle]", { scale: 0.8, duration: 0.9, ease: EASE, scrollTrigger: st });
-      gsap.from("[data-finale-word]", { y: 22, stagger: 0.08, duration: 0.8, ease: EASE, delay: 0.15, scrollTrigger: st });
+    // Phones and tablets: the same sequence, with a shorter hold and gentler scaling. Turning the screen rebuilds it.
+    mm.add({ lite: MQ.lite, portrait: "(orientation: portrait)" }, (ctx) => {
+      if (!ctx.conditions?.["lite"] || !root.current) return;
+      const tl = gsap.timeline({ scrollTrigger: touchScrub(root.current) });
+      tl.fromTo("[data-finale-bottle]", { scale: 0.6 }, { scale: 1.08, ease: "none", duration: 1, force3D: true }, 0)
+        .fromTo("[data-glow]", { opacity: 0.35, scale: 0.75 }, { opacity: 1, scale: 1.1, ease: "none", duration: 1 }, 0)
+        .fromTo("[data-finale-word]", { y: 20 }, { y: 0, stagger: 0.07, duration: 0.25, ease: EASE }, 0.15);
     });
   });
 
