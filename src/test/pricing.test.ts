@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bestAutoOffer, computeCart, type Offer, type Product, type Settings } from "@/lib/pricing";
 
 const NOW = Date.parse("2026-12-28T00:00:00Z");
-const settings: Settings = { deliveryInside: 70, deliveryOutside: 130, whatsappNumber: "" };
+const settings: Settings = { deliveryInside: 70, deliveryOutside: 130, whatsappNumber: "", facebookUrl: "", instagramUrl: "" };
 const product = (id: string): Product => ({
   id, slug: id, name: id, brand: "Q", category: "designer", scentFamily: "Woody", notes: "", description: "",
   imageKey: "bottle-signature", imageUrl: null, images: [], isFeatured: false,
