@@ -2,11 +2,30 @@ import { useLayoutEffect, type DependencyList, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+  // The address bar sliding away on phones must not re-measure the page mid-swipe.
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 export { gsap, ScrollTrigger };
 
 export const EASE = "power3.out";
+
+/** Scroll-controlled trigger for phones and tablets: holds the section when it fits the screen, otherwise follows it past. */
+export function touchScrub(section: HTMLElement): ScrollTrigger.Vars {
+  if (section.offsetHeight > window.innerHeight * 1.15) return { trigger: section, start: "top 70%", end: "bottom 90%", scrub: 0.5 };
+  return {
+    trigger: section,
+    // A section slightly taller than the screen is held once its bottom is in view, so nothing below is cut off.
+    start: () => (section.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
+    end: "+=90%",
+    pin: true,
+    scrub: 0.5,
+    anticipatePin: 1,
+    invalidateOnRefresh: true,
+  };
+}
 
 /** desktop = full cinematic motion; lite = phones, tablets and touch screens (no pinning, no parallax). */
 export const MQ = {
