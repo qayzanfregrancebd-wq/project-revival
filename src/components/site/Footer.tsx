@@ -81,7 +81,7 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <a href={whatsappLink(settings.whatsappNumber, "Hello Qayzan, I have a question.")} target="_blank" rel="noreferrer" className={linkCls}>
+              <a href={whatsappLink(settings.whatsappNumber, "Hello Qayzan, I have a question.")} target="_blank" rel="noopener noreferrer" className={linkCls}>
                 WhatsApp
               </a>
             </li>
