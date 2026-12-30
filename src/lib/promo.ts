@@ -6,20 +6,31 @@ export interface Promo {
   starts_at: string | null;
   ends_at: string | null;
   pages: "home" | "all";
-  device: "both" | "mobile" | "desktop";
+  show_desktop: boolean;
+  show_tablet: boolean;
+  show_mobile: boolean;
   include_checkout: boolean;
 }
 
 export const promoImageUrl = (path: string) => `/api/media/${path}`;
 
+export type Device = "desktop" | "tablet" | "mobile";
+
+/** Screen size decides the device; touch input keeps sideways phones and large tablets in their own group. */
+export function deviceOf(width: number, height: number, touch: boolean): Device {
+  if (width < 768 || (touch && Math.min(width, height) < 600)) return "mobile";
+  if (width < 1024 || (touch && width <= 1366)) return "tablet";
+  return "desktop";
+}
+
 const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 /** Whether the popup may appear on this page and screen right now. */
-export function promoAllowed(p: Promo, path: string, mobile: boolean, now: number): boolean {
+export function promoAllowed(p: Promo, path: string, device: Device, now: number): boolean {
   if (!p.enabled || !p.image_path) return false;
   if (p.starts_at && Date.parse(p.starts_at) > now) return false;
   if (p.ends_at && Date.parse(p.ends_at) <= now) return false;
-  if ((p.device === "mobile" && !mobile) || (p.device === "desktop" && mobile)) return false;
+  if (!p[`show_${device}`]) return false;
   if (under(path, "/admin")) return false;
   if (["/auth", "/checkout", "/cart", "/login", "/signup"].some((b) => under(path, b))) return p.include_checkout;
   return p.pages === "all" || path === "/";
