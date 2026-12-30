@@ -244,7 +244,7 @@ export function ProductsAdmin() {
             </fieldset>
 
             <ProductImagesField images={draft.images} onChange={(next) => set("images", next)} />
-            {draft.legacy_url && draft.images.length === 0 ? <p className="text-xs text-muted-foreground">This perfume still uses an older picture link. Uploading a picture replaces it.</p> : null}
+            {draft.legacy_url && draft.images.length === 0 ? <p className="text-xs text-muted-foreground">This perfume still uses an older picture link. Adding a picture replaces it.</p> : null}
             <div className="flex flex-wrap gap-x-8 gap-y-2">
               <label className="flex min-h-11 items-center gap-3 text-sm text-cream">
                 <Switch checked={draft.is_active} onCheckedChange={(on) => set("is_active", on)} aria-label="Visible in the shop" />
