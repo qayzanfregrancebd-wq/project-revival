@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imageProblem, isStoredImagePath } from "@/lib/image-rules";
+import { deleteProblem, imageProblem, isStoredImagePath, storageFolderOf } from "@/lib/image-rules";
 
 describe("picture uploads", () => {
   it("accepts JPG, PNG and WebP", () => {
@@ -17,5 +17,17 @@ describe("picture uploads", () => {
     expect(isStoredImagePath("perfumes/3b6578d5-8528-4bfe-8833-17a789e8b844.webp")).toBe(true);
     expect(isStoredImagePath("../secrets/3b6578d5-8528-4bfe-8833-17a789e8b844.webp")).toBe(false);
     expect(isStoredImagePath("perfumes/notes.txt")).toBe(false);
+  });
+});
+
+describe("image library", () => {
+  it("lets a picture be deleted only when nothing uses it", () => {
+    expect(deleteProblem([])).toBeNull();
+    expect(deleteProblem(["Hawas Ice", "Khamrah Qahwa"])).toContain("Hawas Ice, Khamrah Qahwa");
+  });
+  it("puts a replacement beside the original", () => {
+    expect(storageFolderOf("perfumes/0b0e1c2d-aaaa-bbbb-cccc-0123456789ab.jpg")).toBe("perfumes");
+    const replaced = `${storageFolderOf("perfumes/0b0e1c2d-aaaa-bbbb-cccc-0123456789ab.jpg")}/0b0e1c2d-aaaa-bbbb-cccc-0123456789ac.png`;
+    expect(isStoredImagePath(replaced)).toBe(true);
   });
 });

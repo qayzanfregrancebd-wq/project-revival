@@ -1,10 +1,7 @@
 import { ManageAccountButton, SignOutButton } from "@lovable.dev/lovable-auth-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { OffersAdmin } from "@/components/admin/OffersAdmin";
-import { OrdersAdmin, SettingsAdmin } from "@/components/admin/OrdersAdmin";
-import { ProductsAdmin } from "@/components/admin/ProductsAdmin";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { createFileRoute, Link, Outlet, useRouter } from "@tanstack/react-router";
+import { SECTIONS } from "@/components/admin/sections";
 import { lovable } from "@/integrations/lovable-client";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -13,12 +10,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const TABS = [
-  { id: "offers", label: "Offers" },
-  { id: "products", label: "Perfumes" },
-  { id: "orders", label: "Orders" },
-  { id: "settings", label: "Delivery" },
-];
+const navCls =
+  "flex min-h-11 shrink-0 items-center border-b-2 border-transparent px-4 text-xs uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-copper data-[status=active]:border-copper data-[status=active]:text-copper lg:border-b-0 lg:border-l-2 lg:px-4";
 
 function AdminPage() {
   const { user } = Route.useRouteContext();
@@ -41,7 +34,7 @@ function AdminPage() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-b border-border pb-5">
         <div className="min-w-0">
           <p className="eyebrow">Store management</p>
-          <h1 className="mt-2 text-[clamp(2.2rem,1.6rem+2.4vw,4rem)] text-copper">Admin</h1>
+          <h1 className="mt-2 text-[clamp(2.2rem,1.6rem+2.4vw,4rem)] text-copper">Dashboard</h1>
           <p className="mt-1 truncate text-xs text-muted-foreground">{user.label}</p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
@@ -78,31 +71,21 @@ function AdminPage() {
           </Link>
         </div>
       ) : (
-        <Tabs defaultValue="offers" className="mt-6">
-          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0 [scrollbar-width:none]">
-            {TABS.map((t) => (
-              <TabsTrigger
-                key={t.id}
-                value={t.id}
-                className="min-h-11 shrink-0 rounded-none border-b-2 border-transparent px-4 text-xs uppercase tracking-[0.18em] text-muted-foreground data-[state=active]:border-copper data-[state=active]:bg-transparent data-[state=active]:text-copper data-[state=active]:shadow-none"
-              >
-                {t.label}
-              </TabsTrigger>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
+          <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:gap-0 lg:self-start lg:overflow-visible lg:border-b-0 lg:border-l">
+            <Link to="/admin" activeOptions={{ exact: true }} className={navCls}>
+              Overview
+            </Link>
+            {SECTIONS.map((s) => (
+              <Link key={s.slug} to="/admin/$section" params={{ section: s.slug }} className={navCls}>
+                {s.label}
+              </Link>
             ))}
-          </TabsList>
-          <TabsContent value="offers" className="mt-6">
-            <OffersAdmin />
-          </TabsContent>
-          <TabsContent value="products" className="mt-6">
-            <ProductsAdmin />
-          </TabsContent>
-          <TabsContent value="orders" className="mt-6">
-            <OrdersAdmin />
-          </TabsContent>
-          <TabsContent value="settings" className="mt-6">
-            <SettingsAdmin />
-          </TabsContent>
-        </Tabs>
+          </nav>
+          <div className="min-w-0">
+            <Outlet />
+          </div>
+        </div>
       )}
     </div>
   );

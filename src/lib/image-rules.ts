@@ -15,3 +15,12 @@ export function imageProblem(file: { name: string; type: string; size: number })
 
 /** Stored pictures live under one or two lowercase folders and a generated file name. */
 export const isStoredImagePath = (path: string) => /^[a-z0-9-]{1,40}(\/[a-z0-9-]{1,40})?\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(path);
+
+/** Why a library picture cannot be deleted, or null when nothing uses it. */
+export function deleteProblem(usedBy: string[]): string | null {
+  if (usedBy.length === 0) return null;
+  return `This picture is used by ${usedBy.join(", ")}. Remove it there first, or use Replace to swap the picture everywhere.`;
+}
+
+/** The storage folder of a stored picture, so a replacement lands beside the original. */
+export const storageFolderOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf("/")));

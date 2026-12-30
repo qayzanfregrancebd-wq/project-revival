@@ -385,12 +385,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      media_folders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          folder: string
+          pictures: number
+        }[]
       }
       set_product_images: {
         Args: { _images: Json; _product_id: string }

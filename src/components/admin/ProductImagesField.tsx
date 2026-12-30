@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { uploadImage } from "@/lib/media";
+import { MediaPicker } from "./MediaLibrary";
 
 export interface DraftImage {
   media_id: string | null;
@@ -13,6 +14,7 @@ export function ProductImagesField({ images, onChange }: { images: DraftImage[];
   const [replaceAt, setReplaceAt] = useState<number | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [picking, setPicking] = useState(false);
 
   const upload = async (files: File[], at: number | null) => {
     if (files.length === 0) return;
@@ -78,6 +80,9 @@ export function ProductImagesField({ images, onChange }: { images: DraftImage[];
         <button type="button" className="btn-ghost" disabled={busy !== ""} onClick={() => addRef.current?.click()}>
           Upload pictures
         </button>
+        <button type="button" className="btn-ghost" disabled={busy !== ""} onClick={() => setPicking(true)}>
+          Choose from library
+        </button>
         {busy ? <span role="status" className="text-xs text-copper">{busy}</span> : null}
       </div>
       <input
@@ -103,6 +108,14 @@ export function ProductImagesField({ images, onChange }: { images: DraftImage[];
           const files = Array.from(e.target.files ?? []).slice(0, 1);
           e.target.value = "";
           void upload(files, replaceAt);
+        }}
+      />
+      <MediaPicker
+        open={picking}
+        onClose={() => setPicking(false)}
+        onPick={(m) => {
+          if (images.some((x) => x.url === m.url)) setError("This picture is already on the perfume.");
+          else onChange([...images, m]);
         }}
       />
       {error ? (
