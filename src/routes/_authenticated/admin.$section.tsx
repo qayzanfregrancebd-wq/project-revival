@@ -3,6 +3,7 @@ import { MediaLibrary } from "@/components/admin/MediaLibrary";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
 import { OrdersAdmin, SettingsAdmin } from "@/components/admin/OrdersAdmin";
 import { ComingNext } from "@/components/admin/OverviewAdmin";
+import { PromoAdmin } from "@/components/admin/PromoAdmin";
 import { ProductsAdmin } from "@/components/admin/ProductsAdmin";
 import { sectionOf } from "@/components/admin/sections";
 
@@ -56,6 +57,8 @@ function SectionPage() {
       return <OrdersAdmin />;
     case "offers":
       return <OffersAdmin />;
+    case "popup":
+      return <PromoAdmin />;
     case "images":
       return <MediaLibrary />;
     case "settings":
