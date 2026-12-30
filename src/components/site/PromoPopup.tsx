@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useLocation } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { promoAllowed, promoDue, promoImageUrl, type Promo } from "@/lib/promo";
+import { deviceOf, promoAllowed, promoDue, promoImageUrl, type Device, type Promo } from "@/lib/promo";
 import { getPromo } from "@/lib/promo.functions";
 import { PRELOADER_MS } from "./Preloader";
 
@@ -12,10 +12,10 @@ export function PromoModal({ src, open, onClose }: { src: string; open: boolean;
     <Dialog.Root open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-500" />
-        <Dialog.Content aria-describedby={undefined} data-lenis-prevent className="fixed left-1/2 top-1/2 z-[201] w-max -translate-x-1/2 -translate-y-1/2 border border-copper/40 bg-card shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-500">
+        <Dialog.Content aria-describedby={undefined} data-lenis-prevent className="fixed left-1/2 top-1/2 z-[201] w-max -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[20px] border border-copper/40 bg-card shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-500">
           <Dialog.Title className="sr-only">Qayzan Fragrance promotion</Dialog.Title>
-          <img src={src} alt="Qayzan Fragrance promotional poster" className="block h-auto w-auto max-h-[calc(100dvh-2rem)] max-w-[min(calc(100vw-2rem),30rem)]" />
-          <Dialog.Close aria-label="Close promotion" className="absolute right-2 top-2 grid size-11 place-items-center rounded-full border border-copper/50 bg-background/80 text-cream transition-colors hover:text-copper">
+          <img src={src} alt="Qayzan Fragrance promotional poster" className="block rounded-[19px] h-auto w-auto max-h-[calc(100dvh-2rem)] max-w-[min(calc(100vw-2rem),30rem)]" />
+          <Dialog.Close aria-label="Close promotion" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border border-copper/50 bg-background/80 text-cream transition-colors hover:text-copper">
             <X className="size-5" />
           </Dialog.Close>
         </Dialog.Content>
@@ -31,18 +31,36 @@ export function PromoPopup() {
   const [promo, setPromo] = useState<Promo | null>(null);
   const [open, setOpen] = useState(false);
   const shown = useRef(false);
+  const dismissed = useRef(false);
+  const [device, setDevice] = useState<Device | null>(null);
+
+  // Settings are read again on each page change and when the visitor returns to the tab.
+  useEffect(() => {
+    const load = () => {
+      if (document.visibilityState === "visible") getPromo().then(setPromo).catch(console.error);
+    };
+    load();
+    document.addEventListener("visibilitychange", load);
+    return () => document.removeEventListener("visibilitychange", load);
+  }, [pathname]);
 
   useEffect(() => {
-    getPromo().then(setPromo).catch(console.error);
+    const read = () => setDevice(deviceOf(window.innerWidth, window.innerHeight, window.matchMedia("(pointer: coarse)").matches));
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
   }, []);
 
   useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 767px)").matches;
-    if (!promo?.image_path || !promoAllowed(promo, pathname, mobile, Date.now())) {
+    if (!device || !promo?.image_path || !promoAllowed(promo, pathname, device, Date.now())) {
       setOpen(false);
       return;
     }
-    if (shown.current) return;
+    if (shown.current) {
+      // Hidden by a resize or page change, not closed by the visitor: bring it back.
+      if (!dismissed.current) setOpen(true);
+      return;
+    }
     const key = `qz-promo:${promo.image_path}`; // a new poster counts as a new campaign
     try {
       const seen = storageFor(promo.frequency).getItem(key);
@@ -73,7 +91,7 @@ export function PromoPopup() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [promo, pathname]);
+  }, [promo, pathname, device]);
 
-  return promo?.image_path ? <PromoModal src={promoImageUrl(promo.image_path)} open={open} onClose={() => setOpen(false)} /> : null;
+  return promo?.image_path ? <PromoModal src={promoImageUrl(promo.image_path)} open={open} onClose={() => { dismissed.current = true; setOpen(false); }} /> : null;
 }
