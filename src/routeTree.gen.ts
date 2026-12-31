@@ -18,7 +18,6 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DecantsRouteImport } from './routes/decants'
 import { Route as OffersRouteImport } from './routes/offers'
-import { Route as OurStoryRouteImport } from './routes/our-story'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -72,11 +71,6 @@ const OffersRoute = OffersRouteImport.update({
   path: '/offers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OurStoryRoute = OurStoryRouteImport.update({
-  id: '/our-story',
-  path: '/our-story',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -128,7 +122,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/decants': typeof DecantsRoute
   '/offers': typeof OffersRoute
-  '/our-story': typeof OurStoryRoute
   '/shop': typeof ShopRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
@@ -147,7 +140,6 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/decants': typeof DecantsRoute
   '/offers': typeof OffersRoute
-  '/our-story': typeof OurStoryRoute
   '/shop': typeof ShopRoute
   '/admin/login': typeof AdminLoginRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -167,7 +159,6 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/decants': typeof DecantsRoute
   '/offers': typeof OffersRoute
-  '/our-story': typeof OurStoryRoute
   '/shop': typeof ShopRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
@@ -188,7 +179,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/decants'
     | '/offers'
-    | '/our-story'
     | '/shop'
     | '/admin'
     | '/admin/login'
@@ -207,7 +197,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/decants'
     | '/offers'
-    | '/our-story'
     | '/shop'
     | '/admin/login'
     | '/product/$slug'
@@ -226,7 +215,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/decants'
     | '/offers'
-    | '/our-story'
     | '/shop'
     | '/_authenticated/admin'
     | '/admin/login'
@@ -247,7 +235,6 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DecantsRoute: typeof DecantsRoute
   OffersRoute: typeof OffersRoute
-  OurStoryRoute: typeof OurStoryRoute
   ShopRoute: typeof ShopRoute
   AdminLoginRoute: typeof AdminLoginRoute
   ProductSlugRoute: typeof ProductSlugRoute
@@ -318,13 +305,6 @@ declare module '@tanstack/react-router' {
       path: '/offers'
       fullPath: '/offers'
       preLoaderRoute: typeof OffersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/our-story': {
-      id: '/our-story'
-      path: '/our-story'
-      fullPath: '/our-story'
-      preLoaderRoute: typeof OurStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -420,7 +400,6 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DecantsRoute: DecantsRoute,
   OffersRoute: OffersRoute,
-  OurStoryRoute: OurStoryRoute,
   ShopRoute: ShopRoute,
   AdminLoginRoute: AdminLoginRoute,
   ProductSlugRoute: ProductSlugRoute,
