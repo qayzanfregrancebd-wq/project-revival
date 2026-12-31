@@ -12,13 +12,12 @@ export const NAV_LINKS = [
   { to: "/decants", label: "Decants" },
   { to: "/offers", label: "Offers" },
   { to: "/brands", label: "Brands" },
-  { to: "/our-story", label: "Our Story" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
 export function Navbar() {
   const c=useContent("header");
-  const links=NAV_LINKS.map((l,i)=>({...l,label:c(`nav_${i}_label`,l.label),href:c(`nav_${i}_link`,l.to)}));
+  const links=NAV_LINKS.map((l,i)=>{ const n = l.to === "/contact" ? 5 : i; return {...l,label:c(`nav_${n}_label`,l.label),href:c(`nav_${n}_link`,l.to)}; });
   const { offers } = useStore();
   const { count } = useCart();
   const hasOffer = offers.length > 0;

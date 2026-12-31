@@ -17,7 +17,6 @@ const QUICK = [
   { to: "/decants", label: "Decants" },
   { to: "/offers", label: "Offers" },
   { to: "/brands", label: "Brands" },
-  { to: "/our-story", label: "Our Story" },
 ] as const;
 
 export function Footer() {
