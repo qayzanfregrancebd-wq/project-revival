@@ -3,6 +3,7 @@ import { EmptyState, meta, PageHeader, ProductGrid } from "@/components/site/Pag
 import { OfferCard } from "@/components/site/OfferCard";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useStore } from "@/hooks/use-store";
+import { getPosters } from "@/lib/posters.functions";
 import { cheapestSize, type OfferType, type Product } from "@/lib/pricing";
 
 interface DiscountedRow {
@@ -25,12 +26,17 @@ export const Route = createFileRoute("/offers")({
     return isTab(type) ? { type } : {};
   },
   head: () => ({ meta: meta("Offers | Qayzan Fragrance", "Current perfume offers at Qayzan Fragrance: discounts, combos, decant deals and free delivery.") }),
+  // Always asked again, so a disabled poster is not shown from an old copy.
+  loader: () => getPosters(),
+  staleTime: 0,
+  gcTime: 0,
   component: OffersPage,
 });
 
 function OffersPage() {
   const { offers, products, saleOf } = useStore();
   const { type } = Route.useSearch();
+  const posters = Route.useLoaderData();
   const tab = type ?? "all";
   const shown = offers.filter((o) => tab === "all" || o.offerType === tab);
 
@@ -53,7 +59,15 @@ function OffersPage() {
       </PageHeader>
 
       <section className="wrap py-[clamp(2rem,4vw,4rem)]">
-        {offers.length === 0 ? (
+        {posters.length > 0 ? (
+          <div className="mx-auto mb-10 grid max-w-4xl gap-6">
+            {posters.map((p) => (
+              <img key={p.id} src={p.image_url} alt={p.title} className="h-auto w-full rounded-2xl" />
+            ))}
+          </div>
+        ) : null}
+
+        {offers.length === 0 && posters.length > 0 ? null : offers.length === 0 ? (
           <EmptyState title="No offers right now">
             <p>We don't have a running offer at the moment. Check back soon, or explore the full collection.</p>
             <Link to="/shop" className="btn mt-6">

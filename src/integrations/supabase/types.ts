@@ -101,6 +101,12 @@ export type Database = {
           },
         ]
       }
+      offer_posters: {
+        Row: { created_at: string; id: string; image_url: string; is_active: boolean; title: string }
+        Insert: { created_at?: string; id?: string; image_url: string; is_active?: boolean; title?: string }
+        Update: { created_at?: string; id?: string; image_url?: string; is_active?: boolean; title?: string }
+        Relationships: []
+      }
       offers: {
         Row: {
           coupon_code: string | null

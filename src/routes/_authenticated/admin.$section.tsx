@@ -1,6 +1,7 @@
 import { ContentAdmin } from "@/components/admin/ContentAdmin";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
+import { PosterAdmin } from "@/components/admin/PosterAdmin";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
 import { OrdersAdmin, SettingsAdmin } from "@/components/admin/OrdersAdmin";
 import { ComingNext } from "@/components/admin/OverviewAdmin";
@@ -57,7 +58,12 @@ function SectionPage() {
     case "orders":
       return <OrdersAdmin />;
     case "offers":
-      return <OffersAdmin />;
+      return (
+        <>
+          <PosterAdmin />
+          <OffersAdmin />
+        </>
+      );
     case "popup":
       return <PromoAdmin />;
     case "images":
