@@ -339,6 +339,55 @@ export type Database = {
         }
         Relationships: []
       }
+      promo_popup: {
+        Row: {
+          delay_seconds: number
+          device: string
+          enabled: boolean
+          ends_at: string | null
+          frequency: string
+          id: number
+          image_path: string | null
+          include_checkout: boolean
+          pages: string
+          show_desktop: boolean
+          show_mobile: boolean
+          show_tablet: boolean
+          starts_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          delay_seconds?: number
+          device?: string
+          enabled?: boolean
+          ends_at?: string | null
+          frequency?: string
+          id?: number
+          image_path?: string | null
+          include_checkout?: boolean
+          pages?: string
+          show_desktop?: boolean
+          show_mobile?: boolean
+          show_tablet?: boolean
+          starts_at?: string | null
+        }
+        Update: {
+          delay_seconds?: number
+          device?: string
+          enabled?: boolean
+          ends_at?: string | null
+          frequency?: string
+          id?: number
+          image_path?: string | null
+          include_checkout?: boolean
+          pages?: string
+          show_desktop?: boolean
+          show_mobile?: boolean
+          show_tablet?: boolean
+          starts_at?: string | null
+        }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           delivery_inside_dhaka: number
