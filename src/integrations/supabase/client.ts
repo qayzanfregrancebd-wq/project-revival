@@ -49,7 +49,8 @@ const lovableAuthModules = import.meta.glob('/src/integrations/lovable-client.ts
 const lovableAuthPresent = Boolean(lovableAuthModules['/src/integrations/lovable-client.ts']);
 const authFactoryModules = import.meta.glob('/src/integrations/supabase/auth-factory.ts');
 const loadAuthFactory = authFactoryModules['/src/integrations/supabase/auth-factory.ts'];
-const useLovableAuth = lovableAuthPresent && loadAuthFactory !== undefined;
+// The store runs on its own Supabase project, so sign-in is Supabase Auth.
+const useLovableAuth: boolean = lovableAuthPresent && loadAuthFactory !== undefined && false;
 
 async function cloudAccessToken(): Promise<string | null> {
   if (loadAuthFactory === undefined) return null;

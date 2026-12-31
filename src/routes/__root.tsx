@@ -20,9 +20,6 @@ import { Preloader } from "@/components/site/Preloader";
 import { PromoPopup } from "@/components/site/PromoPopup";
 import { RevealObserver, SmoothScroll } from "@/components/site/SiteEffects";
 import { CartProvider } from "@/hooks/use-cart";
-import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
-import { loadSession } from "@/integrations/auth/session";
-import { lovable } from "@/integrations/lovable-client";
 import { getStorefront } from "@/lib/storefront.functions";
 
 function NotFoundComponent() {
@@ -74,7 +71,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Catalogue, live offers and delivery charges, shared by every page.
   headers: () => ({ "Cache-Control": "private, no-store" }),
-  beforeLoad: async () => ({ session: await loadSession() }),
   loader: () => getStorefront(),
   staleTime: 60_000,
   head: () => ({
@@ -127,12 +123,11 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient, session } = Route.useRouteContext();
+  const { queryClient } = Route.useRouteContext();
   const pathname = useLocation({ select: (l) => l.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthSessionProvider client={lovable.auth} session={session}>
       <CartProvider>
         <Preloader />
         <SmoothScroll />
@@ -146,7 +141,6 @@ function RootComponent() {
         <PromoPopup />
         <Toaster position="top-center" />
       </CartProvider>
-      </AuthSessionProvider>
     </QueryClientProvider>
   );
 }

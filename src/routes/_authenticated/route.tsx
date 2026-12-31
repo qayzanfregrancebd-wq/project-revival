@@ -1,11 +1,14 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
-// Signed-in pages. The database still enforces who may read or change store data.
+// Signed-in pages. The sign-in lives in the browser, so these render there. The database enforces access.
 export const Route = createFileRoute("/_authenticated")({
-  beforeLoad: ({ context }) => {
-    const user = context.session?.user;
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
     if (!user) throw redirect({ to: "/admin/login" });
-    return { user: { id: user.id, label: user.name ?? user.email ?? "Signed in" } };
+    return { user: { id: user.id, label: user.email ?? "Signed in" } };
   },
   component: () => <Outlet />,
 });
