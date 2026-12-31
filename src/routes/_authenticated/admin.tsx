@@ -1,11 +1,16 @@
 import { ManageAccountButton, SignOutButton } from "@lovable.dev/lovable-auth-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, Outlet, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useRouter } from "@tanstack/react-router";
 import { SECTIONS } from "@/components/admin/sections";
+import { isAdmin } from "@/lib/admin.functions";
 import { lovable } from "@/integrations/lovable-client";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  // Checked on the server before any admin page is shown.
+  beforeLoad: async () => {
+    if (!(await isAdmin())) throw redirect({ to: "/admin/login" });
+  },
   head: () => ({ meta: [{ title: "Admin | Qayzan Fragrance" }, { name: "description", content: "Manage offers, perfumes, orders and delivery charges." }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });

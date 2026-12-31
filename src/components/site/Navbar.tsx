@@ -1,6 +1,6 @@
 import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Menu, Search, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/hooks/use-cart";
@@ -73,9 +73,6 @@ export function Navbar() {
           <Link to="/shop" aria-label="Search the shop" className={`${iconBtn} max-sm:hidden`}>
             <Search className="size-5" strokeWidth={1.4} />
           </Link>
-          <Link to="/admin" aria-label="Admin account" className={`${iconBtn} max-sm:hidden`}>
-            <User className="size-5" strokeWidth={1.4} />
-          </Link>
           <Link to="/cart" aria-label={`Bag, ${count} items`} className={`${iconBtn} relative`}>
             <ShoppingBag className="size-5" strokeWidth={1.4} />
             {count > 0 ? (
@@ -112,11 +109,6 @@ export function Navbar() {
                   <SheetClose asChild>
                     <Link to="/cart" className="btn">
                       Bag ({count})
-                    </Link>
-                  </SheetClose>
-                  <SheetClose asChild>
-                    <Link to="/admin" className="btn-ghost">
-                      Admin
                     </Link>
                   </SheetClose>
                 </div>
