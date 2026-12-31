@@ -1,5 +1,4 @@
-import { useContent, ContentLink } from "@/hooks/use-website-content";
-import { ArrowRight } from "lucide-react";
+import { useContent } from "@/hooks/use-website-content";
 import type { CSSProperties } from "react";
 import { Pic } from "@/components/site/Pic";
 
@@ -34,11 +33,6 @@ export function Stays() {
           <p className="mx-auto mt-5 max-w-sm text-cream/85 md:mx-0" data-reveal style={{ "--d": "0.2s" } as CSSProperties}>
             {c("description")}
           </p>
-          <div className="mt-4" data-reveal style={{ "--d": "0.3s" } as CSSProperties}>
-            <ContentLink href={c("link")} className="link-arrow">
-              {c("cta")} <ArrowRight className="size-4" />
-            </ContentLink>
-          </div>
         </div>
 
         <div className="flex justify-center md:max-lg:order-last md:max-lg:col-span-2" data-reveal>
