@@ -1,3 +1,4 @@
+import { ContentAdmin } from "@/components/admin/ContentAdmin";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
@@ -66,7 +67,7 @@ function SectionPage() {
     case "inventory":
       return <ComingNext title="Inventory" text="Low-stock alerts, stock change history and archiving are the next part of the upgrade. Until then, stock is set per size in Perfumes." />;
     case "content":
-      return <ComingNext title="Website Content" text="Editing the home page, header, announcement and footer with Save, Preview and Publish is the next part of the upgrade." />;
+      return <ContentAdmin />;
     case "customers":
       return <ComingNext title="Customers" text="A list of customers from orders and the newsletter is a later part of the upgrade. Until then, customer details are shown on each order." />;
     default:

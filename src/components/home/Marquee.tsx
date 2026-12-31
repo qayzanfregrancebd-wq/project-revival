@@ -1,3 +1,4 @@
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { useRef } from "react";
 import { gsap, MQ, useGsap } from "@/lib/motion";
 
@@ -5,6 +6,7 @@ const ITEMS = ["Designer & Niche", "Middle Eastern", "Perfume Decants", "3ml · 
 
 /** Endless strip. It always drifts, and speeds up with how fast the page is being scrolled. */
 export function Marquee() {
+  const c = useContent("marquee");
   const root = useRef<HTMLDivElement>(null);
   useGsap(root, (mm) => {
     mm.add(MQ.motion, () => {
@@ -31,7 +33,7 @@ export function Marquee() {
       <div data-track className="flex w-max will-change-transform">
         {[0, 1].map((k) => (
           <ul key={k} aria-hidden={k === 1} className="flex shrink-0 items-center">
-            {ITEMS.map((t) => (
+            {c("items", ITEMS.join("\n")).split("\n").filter(Boolean).map((t) => (
               <li key={t} className="flex items-center whitespace-nowrap font-display text-[clamp(1.1rem,0.9rem+0.9vw,1.75rem)] uppercase tracking-[0.18em] text-cream/80">
                 <span className="px-[clamp(1rem,2.4vw,2.5rem)]">{t}</span>
                 <span className="text-copper">✦</span>

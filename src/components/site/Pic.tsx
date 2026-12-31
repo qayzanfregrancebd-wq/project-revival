@@ -44,7 +44,8 @@ export function preloadPic(name: string, sizes: string) {
  * A picture that fails to load is tried once more; if it still fails it stays empty instead of showing a broken icon.
  */
 export function Pic({ name, alt, sizes, className, priority = false }: PicProps) {
-  const im = IMAGES[name] ?? FALLBACK_IMAGE;
+  const direct = name.startsWith("/api/media/") || name.startsWith("https://");
+  const im = direct ? { lg: name, sm: name, smW: 720, w: 720, h: 960 } : IMAGES[name] ?? FALLBACK_IMAGE;
   const { ref, n, onError } = useLoadFailures(name);
   return (
     <img

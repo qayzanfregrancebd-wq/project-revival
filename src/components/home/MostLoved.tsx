@@ -1,3 +1,4 @@
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Pic, ProductPic } from "@/components/site/Pic";
@@ -8,6 +9,7 @@ import { discountLabel, type Product } from "@/lib/pricing";
 import { SectionTitle } from "./Collections";
 
 function LovedCard({ product, active, onPick }: { product: Product; active: boolean; onPick: () => void }) {
+  const c = useContent("loved");
   const { size, base, sale } = useCardPrice(product);
   return (
     <li
@@ -20,7 +22,7 @@ function LovedCard({ product, active, onPick }: { product: Product; active: bool
     >
       {/* Wood-and-smoke scene crossfades in behind the active or hovered card. */}
       <div className={`absolute inset-0 transition-opacity duration-450 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none group-hover:opacity-100 ${active ? "opacity-100" : "opacity-0"}`}>
-        <Pic name="scene-wood-smoke" alt="" sizes="(max-width: 640px) 72vw, 26vw" className="size-full object-cover opacity-55" />
+        <Pic name={c("background")} alt="" sizes="(max-width: 640px) 72vw, 26vw" className="size-full object-cover opacity-55" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-background/50 to-background/20" />
       </div>
       <div className="relative flex aspect-[3/4] flex-col p-4 sm:p-5">
@@ -40,11 +42,11 @@ function LovedCard({ product, active, onPick }: { product: Product; active: bool
             }`}
           >
             <Link to="/product/$slug" params={{ slug: product.slug }} tabIndex={active ? 0 : -1} className="link-arrow text-[0.68rem]">
-              View Details <ArrowRight className="size-3.5" />
+              {c("details")} <ArrowRight className="size-3.5" />
             </Link>
             {size ? (
               <Link to="/product/$slug" params={{ slug: product.slug }} tabIndex={active ? 0 : -1} className="btn px-3 text-[0.68rem]">
-                Choose size
+                {c("choose")}
               </Link>
             ) : null}
           </div>
@@ -56,8 +58,10 @@ function LovedCard({ product, active, onPick }: { product: Product; active: bool
 
 /** Centre-focused carousel: swipe or drag, plus arrows and dots. See useSlider for the motion. */
 export function MostLoved() {
+  const c = useContent("loved");
   const { products } = useStore();
-  const items = products.filter((p) => p.isFeatured);
+  const selected = c("products");
+  const items = selected ? selected.split(",").flatMap(id => { const p=products.find(p=>p.id===id); return p ? [p] : []; }) : products.filter((p) => p.isFeatured);
   const { active, goTo, track, viewport, handlers } = useSlider(items.length, Math.min(1, Math.max(0, items.length - 1)));
 
   if (items.length === 0) return null;
@@ -66,7 +70,8 @@ export function MostLoved() {
   return (
     <section aria-label="Most loved scents" className="overflow-hidden py-[clamp(3.5rem,7vw,7rem)]">
       <div className="wrap">
-        <SectionTitle title="Most Loved Scents" />
+        <SectionTitle title={c("title")} />
+        {c("description") ? <p className="mt-4 text-center text-muted-foreground">{c("description")}</p> : null}
       </div>
       <div data-reveal className="mx-auto mt-[clamp(1.5rem,3vw,3rem)] max-w-[1720px]">
         {/* pan-y leaves up and down swipes to the page; clip (unlike hidden) can never be scrolled by keyboard focus. */}

@@ -435,6 +435,31 @@ export type Database = {
         }
         Relationships: []
       }
+      website_content: {
+        Row: {
+          draft: NonNullable<Json>
+          published: NonNullable<Json>
+          published_at: string | null
+          section: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          draft?: NonNullable<Json>
+          published?: NonNullable<Json>
+          published_at?: string | null
+          section: string
+          updated_at?: string
+        }
+        Update: {
+          draft?: NonNullable<Json>
+          published?: NonNullable<Json>
+          published_at?: string | null
+          section?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -454,6 +479,14 @@ export type Database = {
           folder: string
           pictures: number
         }[]
+      }
+      publish_website_content: {
+        Args: { _section: string }
+        Returns: undefined
+      }
+      published_website_content: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       set_product_images: {
         Args: { _images: Json; _product_id: string }

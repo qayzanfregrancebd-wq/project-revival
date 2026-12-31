@@ -1,3 +1,4 @@
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { Link } from "@tanstack/react-router";
 import { Menu, Search, ShoppingBag, User } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -16,6 +17,8 @@ export const NAV_LINKS = [
 ] as const;
 
 export function Navbar() {
+  const c=useContent("header");
+  const links=NAV_LINKS.map((l,i)=>({...l,label:c(`nav_${i}_label`,l.label),href:c(`nav_${i}_link`,l.to)}));
   const { offers } = useStore();
   const { count } = useCart();
   const hasOffer = offers.length > 0;
@@ -51,17 +54,18 @@ export function Navbar() {
         hidden && !open ? "-translate-y-full" : "translate-y-0"
       } ${solid ? "border-border bg-background/75 backdrop-blur-md" : "border-transparent bg-transparent"}`}
     >
+      {c("announcement") ? <div className="border-b border-border bg-background text-center text-xs text-copper"><ContentLink href={c("announcement_link")} className="inline-flex min-h-8 items-center px-4">{c("announcement")}</ContentLink></div> : null}
       <div className="wrap grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 lg:h-20 lg:grid-cols-[1fr_auto_1fr]">
         <Link to="/" aria-label="Qayzan Fragrance home" className="justify-self-start">
           <Logo className="h-11 lg:h-14" eager />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-[clamp(1.25rem,2.4vw,2.75rem)] lg:flex">
-          {NAV_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className="nav-link gap-2">
+          {links.map((l) => (
+            <ContentLink key={l.to} href={l.href} className="nav-link gap-2">
               {l.label}
               {l.to === "/offers" && hasOffer ? <span className="glow-dot" data-testid="offers-dot" aria-label="Offers running now" /> : null}
-            </Link>
+            </ContentLink>
           ))}
         </nav>
 
@@ -92,15 +96,15 @@ export function Navbar() {
                 <SheetTitle className="eyebrow">Menu</SheetTitle>
                 <SheetDescription className="sr-only">Site navigation</SheetDescription>
                 <nav aria-label="Mobile" className="mt-6 flex flex-col">
-                  {NAV_LINKS.map((l) => (
+                  {links.map((l) => (
                     <SheetClose asChild key={l.to}>
-                      <Link
-                        to={l.to}
+                      <ContentLink
+                        href={l.href}
                         className="flex min-h-14 items-center gap-3 border-b border-border font-display text-3xl text-cream transition-colors hover:text-copper data-[status=active]:text-copper"
                       >
                         {l.label}
                         {l.to === "/offers" && hasOffer ? <span className="glow-dot" aria-label="Offers running now" /> : null}
-                      </Link>
+                      </ContentLink>
                     </SheetClose>
                   ))}
                 </nav>

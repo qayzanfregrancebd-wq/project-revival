@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { Pic, preloadPic } from "@/components/site/Pic";
@@ -22,13 +22,15 @@ const EMBERS = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 export function Hero() {
+  const c = useContent("hero");
   const root = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const shown = useRef(0);
   const intro = useRef<gsap.core.Timeline | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const slide = SLIDES[index] ?? SLIDES[0];
+  const original = SLIDES[index] ?? SLIDES[0];
+  const slide = { ...original, image: c(`slide_${index}_image`, original.image), eyebrow: c(`slide_${index}_eyebrow`, original.eyebrow), l1: c(`slide_${index}_l1`, original.l1), l2: c(`slide_${index}_l2`, original.l2), body: c(`slide_${index}_body`, original.body), cta: c(`slide_${index}_cta`, original.cta) };
   const go = (d: number) => setIndex((i) => (i + d + SLIDES.length) % SLIDES.length);
 
   // Autoplay starts only for visitors who have not asked for reduced motion; the pause button stops it.
@@ -125,7 +127,7 @@ export function Hero() {
       className="relative isolate flex touch-pan-y min-h-[max(100svh,42rem)] items-center overflow-hidden pb-10 pt-24 lg:pb-0 lg:pt-20"
     >
       <div data-rocks className="absolute -inset-[3%] -z-20">
-        <Pic name="scene-hero" alt="" sizes="100vw" priority className="size-full object-cover" />
+        <Pic name={c("background")} alt="" sizes="100vw" priority className="size-full object-cover" />
       </div>
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/55 to-background/30 lg:bg-linear-to-r lg:from-background lg:via-background/60 lg:to-transparent" />
       <div className="smoke -z-10 right-[-10%] top-[5%] h-[60%] w-[70%] lg:w-[45%]" />
@@ -169,15 +171,8 @@ export function Hero() {
             {slide.body}
           </p>
           <div data-fade className="mt-5">
-            {slide.slug ? (
-              <Link to="/product/$slug" params={{ slug: slide.slug }} className="link-arrow">
-                {slide.cta} <ArrowRight className="size-4" />
-              </Link>
-            ) : (
-              <Link to="/shop" className="link-arrow">
-                {slide.cta} <ArrowRight className="size-4" />
-              </Link>
-            )}
+            <ContentLink href={c(`slide_${index}_link`)} className="link-arrow">{slide.cta} <ArrowRight className="size-4" /></ContentLink>
+            {c("secondary_text") ? <ContentLink href={c("secondary_link")} className="btn-ghost ml-4">{c("secondary_text")}</ContentLink> : null}
           </div>
 
           <div data-fade className="mt-6 flex items-center justify-center gap-4 lg:mt-10 lg:justify-start">

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { ArrowRight } from "lucide-react";
 import { useRef, type CSSProperties } from "react";
 import { Pic } from "@/components/site/Pic";
@@ -13,6 +13,7 @@ const PETALS = Array.from({ length: 12 }, (_, i) => ({
 
 /** Held while the giant text slides and the bottle turns from -12 to 8 degrees, with shorter distances on phones and tablets. */
 export function BoisRouge() {
+  const c = useContent("rouge");
   const root = useRef<HTMLElement>(null);
   useGsap(root, (mm) => {
     mm.add(MQ.desktop, () => {
@@ -36,7 +37,7 @@ export function BoisRouge() {
 
   return (
     <section ref={root} aria-label="Bois Rouge, new arrival" className="relative isolate overflow-hidden bg-rouge-deep py-20 lg:flex lg:h-[max(100svh,44rem)] lg:items-center lg:py-0">
-      <Pic name="scene-bois-rouge" alt="" sizes="100vw" className="absolute inset-0 -z-20 size-full object-cover opacity-80" />
+      <Pic name={c("background")} alt="" sizes="100vw" className="absolute inset-0 -z-20 size-full object-cover opacity-80" />
       <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/70 via-transparent to-background/80" />
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         {PETALS.map((p, i) => (
@@ -48,23 +49,23 @@ export function BoisRouge() {
         aria-hidden="true"
         className="pointer-events-none absolute left-0 top-10 -z-10 w-full font-display text-[clamp(5.5rem,27vw,30rem)] font-medium uppercase leading-[0.8] text-rouge max-lg:px-4 lg:top-1/2 lg:w-max lg:-translate-y-1/2 lg:whitespace-nowrap"
       >
-        Bois Rouge
+        {c("title")}
       </p>
       <div className="wrap grid items-center gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-12">
         <div className="max-lg:hidden" />
         <div className="flex justify-center pt-16 lg:pt-0">
           <div data-rouge-bottle style={{ transform: "rotate(-8deg)" }}>
-            <Pic name="bottle-bois-rouge" alt="Bois Rouge bottle" sizes="(max-width: 1024px) 60vw, 30vw" className="h-[clamp(15rem,44svh,24rem)] w-auto max-w-[70vw] object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.65)] lg:h-[min(64svh,40rem)]" />
+            <Pic name={c("bottle")} alt="Bois Rouge bottle" sizes="(max-width: 1024px) 60vw, 30vw" className="h-[clamp(15rem,44svh,24rem)] w-auto max-w-[70vw] object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.65)] lg:h-[min(64svh,40rem)]" />
           </div>
         </div>
         <div data-copy className="text-center lg:text-left">
-          <p className="eyebrow text-cream">New Arrival</p>
-          <h2 className="mt-3 text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] uppercase text-copper">Bois Rouge</h2>
-          <p className="mt-3 text-[clamp(1rem,0.9rem+0.4vw,1.3rem)] text-cream/90">Bold. Passionate. Timeless.</p>
+          <p className="eyebrow text-cream">{c("eyebrow")}</p>
+          <h2 className="mt-3 text-[clamp(2.6rem,1.6rem+3.6vw,5rem)] uppercase text-copper">{c("title")}</h2>
+          <p className="mt-3 text-[clamp(1rem,0.9rem+0.4vw,1.3rem)] text-cream/90">{c("description")}</p>
           <div className="mt-4">
-            <Link to="/product/$slug" params={{ slug: "bois-rouge" }} className="link-arrow">
-              Explore Now <ArrowRight className="size-4" />
-            </Link>
+            <ContentLink href={c("link")} className="link-arrow">
+              {c("cta")} <ArrowRight className="size-4" />
+            </ContentLink>
           </div>
         </div>
       </div>

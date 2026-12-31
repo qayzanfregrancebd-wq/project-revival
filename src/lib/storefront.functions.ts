@@ -1,11 +1,15 @@
+import type { WebsiteContent } from "./website-content";
 import { createServerFn } from "@tanstack/react-start";
 import { computeCart } from "./pricing";
 import { emailSchema, orderSchema } from "./order-schema";
 import { loadCatalog, publicClient } from "./storefront.server";
 
 export const getStorefront = createServerFn({ method: "GET" }).handler(async () => {
-  const catalog = await loadCatalog(publicClient());
-  return { ...catalog, serverNow: Date.now() };
+  const db = publicClient();
+  const [catalog, content] = await Promise.all([loadCatalog(db), db.rpc("published_website_content")]);
+  if (content.error) throw new Error("Website content could not be loaded.");
+  const websiteContent = (content.data ?? {}) as WebsiteContent;
+  return { ...catalog, websiteContent, serverNow: Date.now() };
 });
 
 type OrderResult =

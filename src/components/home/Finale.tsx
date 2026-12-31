@@ -1,11 +1,14 @@
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { useRef } from "react";
 import { Pic } from "@/components/site/Pic";
 import { EASE, gsap, MQ, touchScrub, useGsap } from "@/lib/motion";
 
-const WORDS = ["An", "experience", "beyond", "the", "senses."];
+
 
 /** Full-screen moment. All screens: held while the bottle grows on scroll, then the line appears word by word. */
 export function Finale() {
+  const c = useContent("finale");
+  const WORDS = c("heading").split(/\s+/);
   const root = useRef<HTMLElement>(null);
   useGsap(root, (mm) => {
     mm.add(MQ.desktop, () => {
@@ -29,11 +32,11 @@ export function Finale() {
     <section ref={root} aria-label="An experience beyond the senses" className="relative isolate flex min-h-[max(100svh,36rem)] flex-col items-center justify-center overflow-hidden py-16">
       <div data-glow className="absolute left-1/2 top-1/2 -z-10 size-[min(120vw,60rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,var(--rouge),transparent)] opacity-80" />
       <div data-finale-bottle>
-        <Pic name="bottle-bois-rouge" alt="Bois Rouge bottle" sizes="(max-width: 1024px) 50vw, 24vw" className="h-[clamp(13rem,40svh,26rem)] w-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.7)]" />
+        <Pic name={c("bottle")} alt="Bois Rouge bottle" sizes="(max-width: 1024px) 50vw, 24vw" className="h-[clamp(13rem,40svh,26rem)] w-auto object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.7)]" />
       </div>
       <h2 aria-label={WORDS.join(" ")} className="wrap mt-8 flex flex-wrap justify-center gap-x-[0.3em] text-center text-[clamp(2rem,1.2rem+3.6vw,5rem)] italic text-cream">
         {WORDS.map((w) => (
-          <span key={w} data-finale-word aria-hidden="true" className="inline-block">
+          <span key={`${w}-${WORDS.indexOf(w)}`} data-finale-word aria-hidden="true" className="inline-block">
             {w}
           </span>
         ))}

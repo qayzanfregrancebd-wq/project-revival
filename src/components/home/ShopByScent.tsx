@@ -1,3 +1,4 @@
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
@@ -13,12 +14,13 @@ export const SCENTS = [
 ] as const;
 
 function Stack({ side, active }: { side: "left" | "right"; active: number }) {
+  const c=useContent("scents");
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden border border-border">
       {SCENTS.map((s, i) => (
         <Pic
           key={s.name}
-          name={s[side]}
+          name={c(`scent_${i}_${side}`,s[side])}
           alt=""
           sizes="(max-width: 1024px) 44vw, 24vw"
           className={`absolute inset-0 size-full object-cover transition-opacity duration-900 ease-(--ease-out) ${i === active ? "opacity-100" : "opacity-0"}`}
@@ -30,12 +32,13 @@ function Stack({ side, active }: { side: "left" | "right"; active: number }) {
 
 /** Hover, tap or keyboard focus picks a scent family: its word turns italic and bright, the others dim, and both side images crossfade. */
 export function ShopByScent() {
+  const c = useContent("scents");
   const [active, setActive] = useState(0);
   const current = SCENTS[active] ?? SCENTS[0];
   return (
     <section aria-label="Shop by scent" className="py-[clamp(3.5rem,7vw,7rem)]">
       <div className="wrap">
-        <SectionTitle eyebrow="Find yours" title="Shop by Scent" />
+        <SectionTitle eyebrow={c("eyebrow")} title={c("title")} />
         <div className="mt-[clamp(1.75rem,4vw,3.5rem)] grid grid-cols-2 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-[clamp(2rem,5vw,6rem)]">
           <div data-reveal className="max-lg:order-2 lg:max-w-sm lg:justify-self-end lg:w-full">
             <Stack side="left" active={active} />
@@ -60,7 +63,7 @@ export function ShopByScent() {
               ))}
             </ul>
             <Link to="/shop" search={{ scent: current.name }} className="link-arrow mt-4">
-              Shop {current.name} <ArrowRight className="size-4" />
+              {c("cta")} {current.name} <ArrowRight className="size-4" />
             </Link>
           </div>
           <div data-reveal className="max-lg:order-3 lg:max-w-sm lg:w-full" style={{ "--d": "0.1s" } as React.CSSProperties}>

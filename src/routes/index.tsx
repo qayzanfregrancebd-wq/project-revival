@@ -1,14 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BoisRouge } from "@/components/home/BoisRouge";
-import { Collections } from "@/components/home/Collections";
-import { ExclusiveOffers } from "@/components/home/ExclusiveOffers";
-import { Finale } from "@/components/home/Finale";
-import { Hero } from "@/components/home/Hero";
-import { Lifestyle } from "@/components/home/Lifestyle";
-import { Marquee } from "@/components/home/Marquee";
-import { MostLoved } from "@/components/home/MostLoved";
-import { ShopByScent } from "@/components/home/ShopByScent";
-import { Stays } from "@/components/home/Stays";
+import { HomeContent } from "@/components/home/HomeContent";
 
 // The home route ships no og:image, so serve-time hosting can inject the project's social preview.
 export const Route = createFileRoute("/")({
@@ -26,18 +17,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return (
-    <>
-      <Hero />
-      <Marquee />
-      <Lifestyle />
-      <Collections />
-      <MostLoved />
-      <ExclusiveOffers />
-      <BoisRouge />
-      <ShopByScent />
-      <Stays />
-      <Finale />
-    </>
-  );
+  return <HomeContent />;
 }

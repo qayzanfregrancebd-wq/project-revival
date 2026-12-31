@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Pic } from "@/components/site/Pic";
@@ -35,47 +35,48 @@ function Card({ i, title, sub, children, link }: { i: number; title: string; sub
 const cover = "after:absolute after:inset-0 after:z-[6]";
 
 export function Collections() {
+  const c = useContent("collections");
   return (
     <section className="py-[clamp(3.5rem,7vw,7rem)]">
       <div className="wrap">
-        <SectionTitle eyebrow="Explore" title="Collections" />
+        <SectionTitle eyebrow={c("eyebrow")} title={c("title")} />
         <div className="mt-[clamp(1.75rem,4vw,3.5rem)] grid gap-4 sm:grid-cols-3 lg:gap-5">
           <Card
             i={0}
-            title="Designer & Niche"
-            sub="Explore premium fragrances"
+            title={c("card_0_title")}
+            sub={c("card_0_sub")}
             link={
-              <Link to="/shop" search={{ category: "designer" }} className={`link-arrow mt-1 ${cover}`}>
-                Explore <ArrowRight className="size-4" />
-              </Link>
+              <ContentLink href={c("card_0_link")} className={`link-arrow mt-1 ${cover}`}>
+                {c("card_0_cta")} <ArrowRight className="size-4" />
+              </ContentLink>
             }
           >
-            <Pic name="scene-wood-smoke" alt="" sizes="(max-width: 640px) 92vw, 32vw" className="size-full object-cover opacity-70" />
-            <Pic name="photo-kenzo-homme" alt="Kenzo Homme bottle" sizes="(max-width: 640px) 30vw, 12vw" className="absolute bottom-[8%] left-[12%] h-[78%] w-auto object-contain lg:left-[14%]" />
+            <Pic name={c("card_0_image")} alt="" sizes="(max-width: 640px) 92vw, 32vw" className="size-full object-cover opacity-70" />
+            <Pic name={c("bottle")} alt="Kenzo Homme bottle" sizes="(max-width: 640px) 30vw, 12vw" className="absolute bottom-[8%] left-[12%] h-[78%] w-auto object-contain lg:left-[14%]" />
           </Card>
           <Card
             i={1}
-            title="Middle Eastern"
-            sub="Discover oriental fragrances"
+            title={c("card_1_title")}
+            sub={c("card_1_sub")}
             link={
-              <Link to="/shop" search={{ category: "middle_eastern" }} className={`link-arrow mt-1 ${cover}`}>
-                Discover <ArrowRight className="size-4" />
-              </Link>
+              <ContentLink href={c("card_1_link")} className={`link-arrow mt-1 ${cover}`}>
+                {c("card_1_cta")} <ArrowRight className="size-4" />
+              </ContentLink>
             }
           >
-            <Pic name="collection-middle-eastern" alt="Ornate gold attar bottle" sizes="(max-width: 640px) 92vw, 32vw" className="size-full object-cover object-left" />
+            <Pic name={c("card_1_image")} alt="Ornate gold attar bottle" sizes="(max-width: 640px) 92vw, 32vw" className="size-full object-cover object-left" />
           </Card>
           <Card
             i={2}
-            title="Perfume Decants"
-            sub="Try before you commit"
+            title={c("card_2_title")}
+            sub={c("card_2_sub")}
             link={
-              <Link to="/decants" className={`link-arrow mt-1 ${cover}`}>
-                Try now <ArrowRight className="size-4" />
-              </Link>
+              <ContentLink href={c("card_2_link")} className={`link-arrow mt-1 ${cover}`}>
+                {c("card_2_cta")} <ArrowRight className="size-4" />
+              </ContentLink>
             }
           >
-            <Pic name="collection-decants" alt="Decant vials" sizes="(max-width: 640px) 92vw, 32vw" className="size-full object-cover object-left" />
+            <Pic name={c("card_2_image")} alt="Decant vials" sizes="(max-width: 640px) 92vw, 32vw" className="size-full object-cover object-left" />
           </Card>
         </div>
       </div>

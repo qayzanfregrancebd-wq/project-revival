@@ -29,6 +29,20 @@
       "when": 1798608634729,
       "tag": "0003_image_library_and_overview",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798690063167,
+      "tag": "0004_website_content_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798690114137,
+      "tag": "0005_temporary_dashboard_verification",
+      "breakpoints": true
     }
   ]
 }
