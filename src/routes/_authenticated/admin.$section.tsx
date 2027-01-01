@@ -1,3 +1,4 @@
+import { CustomersAdmin } from "@/components/admin/CustomersAdmin";
 import { ContentAdmin } from "@/components/admin/ContentAdmin";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { InventoryAdmin } from "@/components/admin/InventoryAdmin";
@@ -5,7 +6,6 @@ import { MediaLibrary } from "@/components/admin/MediaLibrary";
 import { PosterAdmin } from "@/components/admin/PosterAdmin";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
 import { OrdersAdmin, SettingsAdmin } from "@/components/admin/OrdersAdmin";
-import { ComingNext } from "@/components/admin/OverviewAdmin";
 import { PromoAdmin } from "@/components/admin/PromoAdmin";
 import { ProductsAdmin } from "@/components/admin/ProductsAdmin";
 import { sectionOf } from "@/components/admin/sections";
@@ -76,7 +76,7 @@ function SectionPage() {
     case "content":
       return <ContentAdmin />;
     case "customers":
-      return <ComingNext title="Customers" text="A list of customers from orders and the newsletter is a later part of the upgrade. Until then, customer details are shown on each order." />;
+      return <CustomersAdmin />;
     default:
       return null;
   }
