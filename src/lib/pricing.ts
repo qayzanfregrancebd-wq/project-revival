@@ -10,6 +10,8 @@ export interface ProductSize {
   price: number;
   /** How many of this size the shared stock can fill. */
   stock: number;
+  /** The perfume's own discounted price for this size, when its discount is on. */
+  salePrice?: number | undefined;
 }
 
 export interface Product {
@@ -121,6 +123,12 @@ export function discountLabel(o: Offer): string {
   return o.discountType === "percentage" ? `-${o.discountValue}%` : `-৳${o.discountValue}`;
 }
 
+/** A perfume's own discount, shaped like an offer so badges and price tags treat both alike. */
+const ownDiscount = (p: Product, base: number, sale: number): Offer => {
+  const percent = Math.max(1, Math.round(((base - sale) / base) * 100));
+  return { id: `own:${p.id}`, title: `${percent}% off`, description: "", offerType: "discount", discountType: "percentage", discountValue: percent, couponCode: null, minOrderAmount: 0, startsAt: "1970-01-01T00:00:00Z", endsAt: null, isActive: true, isSample: false, productIds: [p.id] };
+};
+
 const isLineOffer = (o: Offer) => o.offerType === "discount" || o.offerType === "decant";
 
 /** Best automatic (no coupon) price for a decant size, or null when it is not on offer. */
@@ -131,7 +139,8 @@ export function bestAutoOffer(
   size: ProductSize,
 ): { offer: Offer; price: number } | null {
   const base = size.price;
-  let best: { offer: Offer; price: number } | null = null;
+  let best: { offer: Offer; price: number } | null =
+    size.salePrice !== undefined && size.salePrice < base ? { offer: ownDiscount(p, base, size.salePrice), price: size.salePrice } : null;
   for (const o of offers) {
     if (o.couponCode || !isLineOffer(o) || !isOfferLive(o, now) || !offerCovers(o, p)) continue;
     const price = applyDiscount(base, o.discountType, o.discountValue);
@@ -201,8 +210,8 @@ export function computeCart(input: {
 
   // Each product gets its single best discount; discounts never stack on one product.
   const lines: CartLine[] = picked.map(({ key, product, size, base, qty }) => {
-    let unitPrice = base;
-    let winner: Offer | null = null;
+    let unitPrice = size.salePrice !== undefined && size.salePrice < base ? size.salePrice : base;
+    let winner: Offer | null = unitPrice < base ? ownDiscount(product, base, unitPrice) : null;
     for (const o of usable) {
       if (!isLineOffer(o) || !offerCovers(o, product)) continue;
       const price = applyDiscount(base, o.discountType, o.discountValue);

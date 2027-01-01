@@ -4,6 +4,7 @@ export const SECTIONS = [
   { slug: "inventory", label: "Inventory" },
   { slug: "orders", label: "Orders" },
   { slug: "offers", label: "Offers" },
+  { slug: "discounts", label: "Product Discount Management" },
   { slug: "popup", label: "Promotional Popup Manager" },
   { slug: "content", label: "Website Content" },
   { slug: "images", label: "Image Library" },

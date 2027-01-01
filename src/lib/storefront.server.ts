@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { discountedPrice, type ProductDiscount } from "./discounts";
 import { sellableStock } from "./inventory";
 import type { DiscountType, Offer, OfferType, Product, Settings } from "./pricing";
 import { safeSocialUrl } from "./social";
@@ -23,12 +24,16 @@ export function publicClient(): Db {
 }
 
 export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers: Offer[]; settings: Settings }> {
-  const [p, o, s, ml] = await Promise.all([
+  const [p, o, s, ml, d] = await Promise.all([
     db.from("products").select("*, product_sizes(id, size_ml, price, stock), product_images(url, position, is_primary)").eq("is_active", true).order("created_at").order("id"),
     db.from("offers").select("*, offer_products(product_id)").eq("is_active", true).order("created_at").order("id"),
     db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
     sellableStock(db),
+    (db as unknown as SupabaseClient).from("product_discounts").select("*").eq("enabled", true),
   ]);
+  // Without the discount table the shop still opens, at regular prices.
+  if (d.error) console.error(d.error.message);
+  const discountOf = new Map(((d.data ?? []) as ProductDiscount[]).map((x) => [x.product_id, x]));
   if (p.error) throw new Error(p.error.message);
   if (o.error) throw new Error(o.error.message);
   if (s.error) throw new Error(s.error.message);
@@ -50,7 +55,7 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       images: [...r.product_images].sort((x, y) => Number(y.is_primary) - Number(x.is_primary) || x.position - y.position).map((x) => x.url),
       isFeatured: r.is_featured,
       sizes: r.product_sizes
-        .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: Math.floor(sellableMl / z.size_ml) }))
+        .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: Math.floor(sellableMl / z.size_ml), salePrice: discountedPrice(discountOf.get(r.id), z.id, z.price) }))
         .sort((x, y) => x.ml - y.ml),
       };
     }),
