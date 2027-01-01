@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Link } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import type { CSSProperties, MouseEvent } from "react";
 import { toast } from "sonner";
 import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
@@ -157,6 +157,15 @@ function PlainOfferCard({ offer, index = 0 }: { offer: Offer; index?: number }) 
 
 /** A ready-made poster, whole and in its own shape. A click follows its link or shows the details. */
 function PosterOffer({ offer }: { offer: Offer }) {
+  const router = useRouter();
+  // Links to this shop (short or full address) change page without a reload. Others load normally, in the same tab.
+  const follow = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = new URL(e.currentTarget.href);
+    if (url.origin !== window.location.origin || url.pathname.startsWith("/api/")) return;
+    e.preventDefault();
+    router.history.push(url.pathname + url.search + url.hash);
+  };
   const picture = (
     <img
       src={offer.posterUrl}
@@ -167,13 +176,7 @@ function PosterOffer({ offer }: { offer: Offer }) {
   const box = "block w-full self-start rounded-2xl text-left";
   if (offer.linkUrl)
     return (
-      <a
-        href={offer.linkUrl}
-        className={box}
-        {...(offer.linkUrl.startsWith("https://")
-          ? { target: "_blank", rel: "noopener noreferrer" }
-          : {})}
-      >
+      <a href={offer.linkUrl} className={box} onClick={follow}>
         {picture}
       </a>
     );
