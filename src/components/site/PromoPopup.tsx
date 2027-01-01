@@ -7,14 +7,14 @@ import { getPromo } from "@/lib/promo.functions";
 import { PRELOADER_MS } from "./Preloader";
 
 /** The poster modal. The picture keeps its own shape: it is only ever scaled to fit the screen. */
-export function PromoModal({ src, open, onClose }: { src: string; open: boolean; onClose: () => void }) {
+export function PromoModal({ src, open, onClose, radius = 20 }: { src: string; open: boolean; onClose: () => void; radius?: number | undefined }) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[200] bg-black/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-500" />
-        <Dialog.Content aria-describedby={undefined} data-lenis-prevent className="fixed left-1/2 top-1/2 z-[201] w-max -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[20px] border border-copper/40 bg-card shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-500">
+        <Dialog.Content style={{ borderRadius: radius }} aria-describedby={undefined} data-lenis-prevent className="fixed left-1/2 top-1/2 z-[201] w-max -translate-x-1/2 -translate-y-1/2 overflow-hidden border border-copper/40 bg-card shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-500">
           <Dialog.Title className="sr-only">Qayzan Fragrance promotion</Dialog.Title>
-          <img src={src} alt="Qayzan Fragrance promotional poster" className="block rounded-[19px] h-auto w-auto max-h-[calc(100dvh-2rem)] max-w-[min(calc(100vw-2rem),30rem)]" />
+          <img src={src} alt="Qayzan Fragrance promotional poster" className="block h-auto w-auto max-h-[calc(100dvh-2rem)] max-w-[min(calc(100vw-2rem),30rem)]" />
           <Dialog.Close aria-label="Close promotion" className="absolute right-3 top-3 grid size-11 place-items-center rounded-full border border-copper/50 bg-background/80 text-cream transition-colors hover:text-copper">
             <X className="size-5" />
           </Dialog.Close>
@@ -93,5 +93,5 @@ export function PromoPopup() {
     };
   }, [promo, pathname, device]);
 
-  return promo?.image_path ? <PromoModal src={promoImageUrl(promo.image_path)} open={open} onClose={() => { dismissed.current = true; setOpen(false); }} /> : null;
+  return promo?.image_path ? <PromoModal radius={promo.corner_radius} src={promoImageUrl(promo.image_path)} open={open} onClose={() => { dismissed.current = true; setOpen(false); }} /> : null;
 }

@@ -347,6 +347,7 @@ export type Database = {
       }
       promo_popup: {
         Row: {
+          corner_radius: number
           delay_seconds: number
           device: string
           enabled: boolean
@@ -363,6 +364,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          corner_radius?: number
           delay_seconds?: number
           device?: string
           enabled?: boolean
@@ -378,6 +380,7 @@ export type Database = {
           starts_at?: string | null
         }
         Update: {
+          corner_radius?: number
           delay_seconds?: number
           device?: string
           enabled?: boolean

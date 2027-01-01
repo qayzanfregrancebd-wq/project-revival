@@ -10,9 +10,12 @@ export interface Promo {
   show_tablet: boolean;
   show_mobile: boolean;
   include_checkout: boolean;
+  /** Rounded corners of the popup, in pixels. */
+  corner_radius?: number;
 }
 
-export const promoImageUrl = (path: string) => `/api/media/${path}`;
+/** `path` is an uploaded file in storage, or a pasted https link. */
+export const promoImageUrl = (path: string) => (path.startsWith("https://") ? path : `/api/media/${path}`);
 
 export type Device = "desktop" | "tablet" | "mobile";
 

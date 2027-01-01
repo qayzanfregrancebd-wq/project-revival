@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { PromoModal } from "@/components/site/PromoPopup";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
-import { IMAGE_BUCKET, imageExtension, imageProblem } from "@/lib/image-rules";
+import { IMAGE_BUCKET, imageExtension, imageLinkProblem, imageProblem } from "@/lib/image-rules";
 import { promoImageUrl, type Promo } from "@/lib/promo";
 import { DeleteButton, Labeled, num, Pick } from "./ui";
 
@@ -19,6 +19,7 @@ async function writeRow(row: Partial<Promo>) {
   if (error || !data?.length) throw new Error("Could not save. Check that you are signed in as the store admin.");
 }
 const removeFile = async (path: string) => {
+  if (path.startsWith("https://")) return; // a pasted link: nothing of ours to delete
   const { error } = await supabase.storage.from(IMAGE_BUCKET).remove([path]);
   if (error) console.error(error);
 };
@@ -45,6 +46,15 @@ function Form({ saved }: { saved: Promo }) {
   const [local, setLocal] = useState("");
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState(saved.image_path?.startsWith("https://") ? saved.image_path : "");
+  const [radius, setRadius] = useState(saved.corner_radius ?? 20);
+  // A link counts only once its picture has loaded. A chosen file takes priority over it.
+  const [linkState, setLinkState] = useState<{ url: string; ok: boolean } | null>(null);
+  const typed = link.trim();
+  const newLink = !file && typed !== "" && typed !== saved.image_path ? typed : "";
+  const linkError = newLink ? imageLinkProblem(newLink) : null;
+  const linkReady = newLink !== "" && !linkError && linkState?.url === newLink && linkState.ok;
+  const next = local || (linkReady ? newLink : "");
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
 
   useEffect(() => {
@@ -73,37 +83,39 @@ function Form({ saved }: { saved: Promo }) {
 
   const publish = () =>
     run(async () => {
-      if (d.enabled && !file && !d.image_path) throw new Error("Upload a poster before turning the popup on.");
+      if (newLink && !linkReady) throw new Error("The image link has not loaded. Use a link that opens the picture itself.");
+      if (d.enabled && !file && !newLink && !d.image_path) throw new Error("Add a poster before turning the popup on.");
       if (d.starts_at && d.ends_at && d.ends_at <= d.starts_at) throw new Error("The end date must be after the start date.");
-      let path = d.image_path;
+      let path = newLink || d.image_path;
       if (file) {
         path = `popups/${crypto.randomUUID()}.${imageExtension(file.type)}`;
         const up = await supabase.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: file.type });
         if (up.error) throw new Error("The poster upload failed. Please try again.");
       }
       try {
-        await writeRow({ enabled: d.enabled, image_path: path, frequency: d.frequency, delay_seconds: Math.min(120, num(d.delay)), starts_at: fromLocal(d.starts_at), ends_at: fromLocal(d.ends_at), pages: d.pages, show_desktop: d.show_desktop, show_tablet: d.show_tablet, show_mobile: d.show_mobile, include_checkout: d.include_checkout });
+        await writeRow({ enabled: d.enabled, image_path: path, frequency: d.frequency, delay_seconds: Math.min(120, num(d.delay)), starts_at: fromLocal(d.starts_at), ends_at: fromLocal(d.ends_at), pages: d.pages, show_desktop: d.show_desktop, show_tablet: d.show_tablet, show_mobile: d.show_mobile, include_checkout: d.include_checkout, corner_radius: radius });
       } catch (e) {
         if (file && path) await removeFile(path);
         throw e;
       }
-      if (file && saved.image_path) await removeFile(saved.image_path);
+      if (path !== saved.image_path && saved.image_path) await removeFile(saved.image_path);
       set({ image_path: path });
       setFile(null);
-    }, "Popup published");
+    }, "Changes saved");
 
   const remove = () =>
     run(async () => {
       await writeRow({ enabled: false, image_path: null });
       if (saved.image_path) await removeFile(saved.image_path);
       set({ enabled: false, image_path: null });
+      setLink("");
     }, "Poster deleted and popup turned off");
 
   return (
     <div className="grid max-w-4xl gap-8">
       <div>
         <h2 className="font-display text-3xl text-cream">Promotional Popup Manager</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Status: {status}. Changes go live when you press Save &amp; publish.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Status: {status}. Changes go live when you press Save changes.</p>
       </div>
       <label className="flex min-h-11 items-center gap-3 text-cream">
         <Switch checked={d.enabled} onCheckedChange={(v) => set({ enabled: v })} /> Popup {d.enabled ? "ON" : "OFF"}
@@ -124,10 +136,22 @@ function Form({ saved }: { saved: Promo }) {
                 setFile(problem ? null : f);
               }} />
           </Labeled>
+          <Labeled label="Or paste an image URL" hint="An https:// link that opens the picture itself.">
+            <input type="url" className="field" placeholder="https://res.cloudinary.com/…" value={link} onChange={(e) => { setLink(e.target.value); setFile(null); }} />
+          </Labeled>
+          {linkError ? <p role="alert" className="text-sm text-destructive">{linkError}</p> : null}
+          {newLink && !linkError ? (
+            <img key={newLink} src={newLink} alt="Linked poster, not yet saved" className={linkReady ? "h-auto w-full max-w-60 border border-copper" : "sr-only"}
+              onLoad={() => setLinkState({ url: newLink, ok: true })} onError={() => setLinkState({ url: newLink, ok: false })} />
+          ) : null}
+          {newLink && linkState?.url === newLink && !linkState.ok ? <p role="alert" className="text-sm text-destructive">This picture could not load.</p> : null}
           {local ? <img src={local} alt="New poster, not yet published" className="h-auto w-full max-w-60 border border-copper" /> : null}
-          {local || current ? <div><button type="button" className="btn-ghost" onClick={() => setPreview(true)}>Preview popup</button></div> : null}
+          {next || current ? <div><button type="button" className="btn-ghost" onClick={() => setPreview(true)}>Preview popup</button></div> : null}
         </div>
       </div>
+      <Labeled label={`Rounded corners: ${radius}px`}>
+        <input type="range" min={0} max={48} className="w-full max-w-sm accent-current text-copper" value={radius} onChange={(e) => setRadius(Number(e.target.value))} />
+      </Labeled>
       <div className="grid gap-4 sm:grid-cols-2">
         <Labeled label="How often">
           <Pick label="How often" value={d.frequency} onChange={(v) => set({ frequency: v as Promo["frequency"] })} options={[{ value: "every_visit", label: "Every visit" }, { value: "session", label: "Once per session" }, { value: "daily", label: "Once a day" }, { value: "once", label: "Once per visitor" }]} />
@@ -157,9 +181,9 @@ function Form({ saved }: { saved: Promo }) {
         <Switch checked={d.include_checkout} onCheckedChange={(v) => set({ include_checkout: v })} /> Also show on cart, checkout and sign-in pages
       </label>
       <div>
-        <button type="button" className="btn" disabled={busy} onClick={publish}>{busy ? "Saving…" : "Save & publish"}</button>
+        <button type="button" className="btn" disabled={busy} onClick={publish}>{busy ? "Saving…" : "Save changes"}</button>
       </div>
-      {local || current ? <PromoModal src={local || current} open={preview} onClose={() => setPreview(false)} /> : null}
+      {next || current ? <PromoModal radius={radius} src={next || current} open={preview} onClose={() => setPreview(false)} /> : null}
     </div>
   );
 }
