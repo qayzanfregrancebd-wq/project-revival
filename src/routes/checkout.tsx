@@ -33,7 +33,7 @@ function CheckoutPage() {
   const origin = useSiteOrigin();
   const [area, setArea] = useState<Area>("inside");
   const totals = useCartTotals(area);
-  const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
+  const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", note: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [placed, setPlaced] = useState<Placed | null>(null);
   const submitOrder = useServerFn(placeOrder);
@@ -58,7 +58,7 @@ function CheckoutPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const parsed = orderSchema.safeParse({ items, area, name: form.name, phone: form.phone, address: form.address, ...(form.note ? { note: form.note } : {}), ...(coupon && !totals.couponError ? { couponCode: coupon } : {}) });
+    const parsed = orderSchema.safeParse({ items, area, name: form.name, phone: form.phone, address: form.address, ...(form.note ? { note: form.note } : {}), ...(form.email.trim() ? { email: form.email.trim() } : {}), ...(coupon && !totals.couponError ? { couponCode: coupon } : {}) });
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -99,7 +99,7 @@ function CheckoutPage() {
     );
   }
 
-  const field = (key: "name" | "phone" | "address" | "note", label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+  const field = (key: "name" | "phone" | "email" | "address" | "note", label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <div>
       <label htmlFor={`co-${key}`} className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
         {label}
@@ -143,6 +143,7 @@ function CheckoutPage() {
                 {field("name", "Full name", { autoComplete: "name", maxLength: 100 })}
                 {field("phone", "Mobile number", { type: "tel", inputMode: "tel", autoComplete: "tel", maxLength: 16, placeholder: "01XXXXXXXXX" })}
               </div>
+              {field("email", "Email (optional)", { type: "email", autoComplete: "email", maxLength: 200 })}
               {field("address", "Full address", { autoComplete: "street-address", maxLength: 500 })}
               <fieldset>
                 <legend className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Delivery area</legend>
