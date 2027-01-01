@@ -12,6 +12,7 @@ export const orderSchema = z.object({
     .string()
     .trim()
     .regex(/^(?:\+?88)?01[3-9]\d{8}$/, "Enter a valid Bangladeshi mobile number, e.g. 01712345678"),
+  email: z.string().trim().email("Enter a valid email, or leave it empty").max(200).optional(),
   address: z.string().trim().min(5, "Please enter your full address").max(500),
   note: z.string().trim().max(500).optional(),
 });

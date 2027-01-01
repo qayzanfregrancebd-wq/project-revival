@@ -41,7 +41,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       };
 
     const orderNumber = `QZ-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 900 + 100)}`;
-    const { error } = await supabaseAdmin.from("orders").insert({
+    const order = {
       order_number: orderNumber,
       customer_name: data.name,
       phone: data.phone,
@@ -63,7 +63,11 @@ export const placeOrder = createServerFn({ method: "POST" })
       delivery_charge: totals.deliveryCharge,
       total: totals.total,
       coupon_code: totals.couponApplied ? (data.couponCode ?? null) : null,
-    });
+    };
+    const withEmail = data.email ? { ...order, email: data.email.toLowerCase() } : order;
+    let { error } = await supabaseAdmin.from("orders").insert(withEmail as typeof order);
+    // Until the customer database script has run there is no email column: keep taking orders.
+    if (error && data.email && error.code === "PGRST204") ({ error } = await supabaseAdmin.from("orders").insert(order));
     if (error) {
       console.error(error);
       return { ok: false, error: "We could not place your order. Please try again." };
