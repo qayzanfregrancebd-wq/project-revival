@@ -4,7 +4,6 @@ import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } 
 import { InventoryAdmin } from "@/components/admin/InventoryAdmin";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
 import { DiscountAdmin } from "@/components/admin/DiscountAdmin";
-import { PosterAdmin } from "@/components/admin/PosterAdmin";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
 import { OrdersAdmin, SettingsAdmin } from "@/components/admin/OrdersAdmin";
 import { PromoAdmin } from "@/components/admin/PromoAdmin";
@@ -60,12 +59,7 @@ function SectionPage() {
     case "orders":
       return <OrdersAdmin />;
     case "offers":
-      return (
-        <>
-          <PosterAdmin />
-          <OffersAdmin />
-        </>
-      );
+      return <OffersAdmin />;
     case "discounts":
       return <DiscountAdmin />;
     case "popup":

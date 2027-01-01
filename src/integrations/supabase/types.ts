@@ -109,6 +109,10 @@ export type Database = {
       }
       offers: {
         Row: {
+          link_url: string | null
+          poster_alt: string
+          poster_order: number
+          poster_url: string | null
           coupon_code: string | null
           created_at: string
           description: string
@@ -125,6 +129,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          link_url?: string | null
+          poster_alt?: string
+          poster_order?: number
+          poster_url?: string | null
           coupon_code?: string | null
           created_at?: string
           description?: string
@@ -140,6 +148,10 @@ export type Database = {
           title: string
         }
         Update: {
+          link_url?: string | null
+          poster_alt?: string
+          poster_order?: number
+          poster_url?: string | null
           coupon_code?: string | null
           created_at?: string
           description?: string

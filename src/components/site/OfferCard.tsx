@@ -1,3 +1,4 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { toast } from "sonner";
@@ -23,16 +24,28 @@ export function offerProducts(offer: Offer, products: Product[]): Product[] {
 /** The saving in large type: "15%" over "Off", "৳ 200" over "Off", or "Free" over "Delivery". */
 function OfferSeal({ offer }: { offer: Offer }) {
   const free = offer.offerType === "free_delivery";
-  const value = free ? "Free" : offer.discountType === "percentage" ? `${offer.discountValue}%` : formatTaka(offer.discountValue);
+  const value = free
+    ? "Free"
+    : offer.discountType === "percentage"
+      ? `${offer.discountValue}%`
+      : formatTaka(offer.discountValue);
   return (
-    <p data-testid="discount-badge" aria-label={discountLabel(offer)} className="gold-fill absolute left-0 top-4 z-[5] flex items-baseline gap-1.5 py-2 pl-4 pr-3.5 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] sm:pl-5">
-      <span className="font-price text-[clamp(1.5rem,1.3rem+0.6vw,1.9rem)] font-medium leading-none tabular-nums">{value}</span>
-      <span className="text-[0.66rem] font-medium uppercase tracking-[0.2em]">{free ? "Delivery" : "Off"}</span>
+    <p
+      data-testid="discount-badge"
+      aria-label={discountLabel(offer)}
+      className="gold-fill absolute left-0 top-4 z-[5] flex items-baseline gap-1.5 py-2 pl-4 pr-3.5 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] sm:pl-5"
+    >
+      <span className="font-price text-[clamp(1.5rem,1.3rem+0.6vw,1.9rem)] font-medium leading-none tabular-nums">
+        {value}
+      </span>
+      <span className="text-[0.66rem] font-medium uppercase tracking-[0.2em]">
+        {free ? "Delivery" : "Off"}
+      </span>
     </p>
   );
 }
 
-export function OfferCard({ offer, index = 0 }: { offer: Offer; index?: number }) {
+function PlainOfferCard({ offer, index = 0 }: { offer: Offer; index?: number }) {
   const { products } = useStore();
   const { setCoupon } = useCart();
   const covered = offerProducts(offer, products).slice(0, 3);
@@ -76,21 +89,35 @@ export function OfferCard({ offer, index = 0 }: { offer: Offer; index?: number }
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <h3 className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] leading-[1.1] text-cream">{offer.title}</h3>
-        {offer.description ? <p className="mt-2.5 line-clamp-3 text-[0.92rem] leading-relaxed text-cream/75">{offer.description}</p> : null}
+        <h3 className="text-[clamp(1.5rem,1.25rem+0.9vw,2rem)] leading-[1.1] text-cream">
+          {offer.title}
+        </h3>
+        {offer.description ? (
+          <p className="mt-2.5 line-clamp-3 text-[0.92rem] leading-relaxed text-cream/75">
+            {offer.description}
+          </p>
+        ) : null}
 
         {offer.minOrderAmount > 0 || offer.couponCode ? (
           <dl className="mt-4 grid gap-2.5 border-t border-border pt-4">
             {offer.minOrderAmount > 0 ? (
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">Minimum order</dt>
-                <dd className="price text-[0.95rem] text-cream">{formatTaka(offer.minOrderAmount)}</dd>
+                <dt className="text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+                  Minimum order
+                </dt>
+                <dd className="price text-[0.95rem] text-cream">
+                  {formatTaka(offer.minOrderAmount)}
+                </dd>
               </div>
             ) : null}
             {offer.couponCode ? (
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">Code</dt>
-                <dd className="text-[0.95rem] font-medium tracking-[0.18em] text-champagne">{offer.couponCode}</dd>
+                <dt className="text-[0.68rem] uppercase tracking-[0.22em] text-muted-foreground">
+                  Code
+                </dt>
+                <dd className="text-[0.95rem] font-medium tracking-[0.18em] text-champagne">
+                  {offer.couponCode}
+                </dd>
               </div>
             ) : null}
           </dl>
@@ -125,5 +152,64 @@ export function OfferCard({ offer, index = 0 }: { offer: Offer; index?: number }
         </div>
       </div>
     </article>
+  );
+}
+
+/** A ready-made poster, whole and in its own shape. A click follows its link or shows the details. */
+function PosterOffer({ offer }: { offer: Offer }) {
+  const picture = (
+    <img
+      src={offer.posterUrl}
+      alt={offer.posterAlt || offer.title}
+      className="h-auto w-full rounded-2xl"
+    />
+  );
+  const box = "block w-full self-start rounded-2xl text-left";
+  if (offer.linkUrl)
+    return (
+      <a
+        href={offer.linkUrl}
+        className={box}
+        {...(offer.linkUrl.startsWith("https://")
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {})}
+      >
+        {picture}
+      </a>
+    );
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger className={box}>{picture}</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[200] bg-black/75" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          data-lenis-prevent
+          className="fixed left-1/2 top-1/2 z-[201] grid max-h-[85dvh] w-[min(calc(100vw-2rem),28rem)] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-y-auto border border-copper/40 bg-card p-6"
+        >
+          <Dialog.Title className="font-display text-3xl text-cream">{offer.title}</Dialog.Title>
+          {offer.description ? (
+            <p className="whitespace-pre-line text-sm text-muted-foreground">{offer.description}</p>
+          ) : null}
+          {offer.couponCode ? (
+            <p className="text-sm text-copper">Code: {offer.couponCode}</p>
+          ) : null}
+          {offer.endsAt ? (
+            <p className="text-xs text-muted-foreground">
+              Ends {new Date(offer.endsAt).toLocaleDateString()}
+            </p>
+          ) : null}
+          <Dialog.Close className="btn justify-self-start">Close</Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+export function OfferCard(props: { offer: Offer; index?: number }) {
+  return props.offer.posterUrl ? (
+    <PosterOffer offer={props.offer} />
+  ) : (
+    <PlainOfferCard {...props} />
   );
 }

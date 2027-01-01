@@ -18,7 +18,7 @@ export function ExclusiveOffers() {
           {c("description")}
         </p>
         <div className="mt-[clamp(1.75rem,4vw,3.5rem)] grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-          {offers.slice(0, 3).map((o, i) => (
+          {[...offers].sort((a, b) => (a.posterOrder ?? 0) - (b.posterOrder ?? 0)).slice(0, 3).map((o, i) => (
             <div key={o.id} className={`grid ${i === 2 ? "md:max-lg:col-span-2 md:max-lg:mx-auto md:max-lg:w-1/2" : ""}`}>
               <OfferCard offer={o} index={i} />
             </div>

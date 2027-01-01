@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { imageLinkProblem } from "@/lib/image-rules";
+import { uploadImage } from "@/lib/media";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
 
 type OfferRow = Tables<"offers"> & { offer_products: { product_id: string }[] };
@@ -34,14 +36,19 @@ const blank = () => ({
   title: "",
   description: "",
   offer_type: "discount",
-  discount_type: "percentage",
+  discount_type: "none",
   discount_value: "10",
   coupon_code: "",
   min_order_amount: "0",
   starts_at: toLocal(new Date().toISOString()),
   ends_at: "",
   is_active: true,
-  productIds: [] as string[],
+  poster_url: "",
+  poster_alt: "",
+  poster_order: "0",
+  link_url: "",
+  /** An offer made before posters may be saved without one. */
+  needsPoster: true,
 });
 type Draft = ReturnType<typeof blank>;
 
@@ -55,21 +62,32 @@ export function OffersAdmin() {
     queryKey: ["admin", "offers"],
     queryFn: async () => {
       const { data, error: e } = await supabase.from("offers").select("*, offer_products(product_id)").order("created_at", { ascending: false }).order("id");
+      data?.sort((x, y) => (x.poster_order ?? 0) - (y.poster_order ?? 0));
       if (e) throw e;
       return data as OfferRow[];
-    },
-  });
-  const products = useQuery({
-    queryKey: ["admin", "product-names"],
-    queryFn: async () => {
-      const { data, error: e } = await supabase.from("products").select("id, name, brand").order("name").order("id");
-      if (e) throw e;
-      return data;
     },
   });
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["admin"] });
     await router.invalidate();
+  };
+
+  const [source, setSource] = useState<"upload" | "url">("upload");
+  const [uploading, setUploading] = useState(false);
+  const [loaded, setLoaded] = useState<{ url: string; ok: boolean } | null>(null);
+  const url = draft?.poster_url.trim() ?? "";
+  const urlProblem = url && !url.startsWith("/api/media/") ? imageLinkProblem(url) : null;
+  const upload = async (file?: File) => {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const picture = await uploadImage(file, "posters");
+      setDraft((d) => (d ? { ...d, poster_url: picture.url } : d));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The upload failed.");
+    }
+    setUploading(false);
   };
 
   const save = useMutation({
@@ -78,30 +96,24 @@ export function OffersAdmin() {
         title: d.title.trim(),
         description: d.description.trim(),
         offer_type: d.offer_type,
-        discount_type: d.discount_type,
-        discount_value: d.offer_type === "free_delivery" ? 0 : num(d.discount_value),
+        // "No discount" is a value of 0: the poster is shown and no price changes.
+        discount_type: d.discount_type === "fixed" ? "fixed" : "percentage",
+        discount_value: d.offer_type === "free_delivery" || d.discount_type === "none" ? 0 : num(d.discount_value),
+        poster_url: d.poster_url.trim() || null,
+        poster_alt: d.poster_alt.trim(),
+        poster_order: num(d.poster_order),
+        link_url: d.link_url.trim() || null,
         coupon_code: d.coupon_code.trim() ? d.coupon_code.trim().toUpperCase() : null,
         min_order_amount: num(d.min_order_amount),
         starts_at: fromLocal(d.starts_at) ?? new Date().toISOString(),
         ends_at: fromLocal(d.ends_at),
         is_active: d.is_active,
       };
-      let id = d.id;
-      if (id) {
-        const { error: e } = await supabase.from("offers").update(row).eq("id", id);
-        if (e) throw e;
-        const { error: e2 } = await supabase.from("offer_products").delete().eq("offer_id", id);
-        if (e2) throw e2;
-      } else {
-        const { data, error: e } = await supabase.from("offers").insert(row).select("id").single();
-        if (e) throw e;
-        id = data.id;
-      }
-      const links = d.offer_type === "free_delivery" ? [] : d.productIds.map((product_id) => ({ offer_id: id, product_id }));
-      if (links.length > 0) {
-        const { error: e } = await supabase.from("offer_products").insert(links);
-        if (e) throw e;
-      }
+      const { data, error: e } = d.id
+        ? await supabase.from("offers").update(row).eq("id", d.id).select("id")
+        : await supabase.from("offers").insert(row).select("id");
+      if (e) throw e;
+      if (!data?.length) throw new Error("That did not save. Check that you are signed in as the store admin.");
     },
     onSuccess: async () => {
       toast.success("Offer saved");
@@ -135,9 +147,13 @@ export function OffersAdmin() {
     if (!draft) return;
     setError("");
     if (draft.title.trim().length < 3) return setError("Give the offer a title.");
-    if (draft.offer_type !== "free_delivery" && num(draft.discount_value) <= 0) return setError("Enter a discount above 0.");
+    if (draft.offer_type !== "free_delivery" && draft.discount_type !== "none" && num(draft.discount_value) <= 0) return setError("Enter a discount above 0, or choose No discount.");
     if (draft.discount_type === "percentage" && num(draft.discount_value) > 100) return setError("A percentage cannot be above 100.");
-    if (draft.offer_type === "combo" && draft.productIds.length < 2) return setError("Pick at least two perfumes for a combo.");
+    if (draft.needsPoster && !url) return setError("Add a poster image.");
+    if (urlProblem) return setError(urlProblem);
+    if (url && !(loaded?.url === url && loaded.ok)) return setError("The poster picture has not loaded. Use a link that opens the image itself.");
+    const link = draft.link_url.trim();
+    if (link && !/^(https:\/\/|\/($|[^/]))/.test(link)) return setError("The link must start with https:// or be a page such as /shop.");
     if (draft.ends_at && draft.starts_at && new Date(draft.ends_at) <= new Date(draft.starts_at)) return setError("The end date must be after the start date.");
     save.mutate(draft);
   };
@@ -167,14 +183,16 @@ export function OffersAdmin() {
                   <h3 className="font-display text-2xl leading-tight text-cream">{o.title}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {TYPES.find((t) => t.value === o.offer_type)?.label} ·{" "}
-                    {o.offer_type === "free_delivery" ? "Free delivery" : o.discount_type === "percentage" ? `${o.discount_value}% off` : `৳${o.discount_value} off`}
+                    {o.offer_type === "free_delivery" ? "Free delivery" : o.discount_value === 0 ? "No discount" : o.discount_type === "percentage" ? `${o.discount_value}% off` : `৳${o.discount_value} off`}
+                    {o.poster_url ? ` · Order ${o.poster_order}` : ""}
                     {o.coupon_code ? ` · Code ${o.coupon_code}` : ""}
                   </p>
                 </div>
                 <span className={`shrink-0 border px-2 py-1 text-[0.62rem] uppercase tracking-[0.18em] ${status === "Live" ? "border-copper text-copper" : "border-border text-muted-foreground"}`}>{status}</span>
               </div>
+              {o.poster_url ? <img src={o.poster_url} alt={o.poster_alt || o.title} className="h-auto w-full rounded-xl" /> : null}
               <p className="text-xs text-muted-foreground">
-                {new Date(o.starts_at).toLocaleDateString()} → {o.ends_at ? new Date(o.ends_at).toLocaleDateString() : "no end date"} · {o.offer_products.length || "All"} perfume{o.offer_products.length === 1 ? "" : "s"}
+                {new Date(o.starts_at).toLocaleDateString()} → {o.ends_at ? new Date(o.ends_at).toLocaleDateString() : "no end date"} · {o.offer_products.length ? `${o.offer_products.length} perfume${o.offer_products.length === 1 ? "" : "s"}` : o.discount_value > 0 || o.offer_type === "free_delivery" ? "Whole shop" : "Poster only"}
                 {o.is_sample ? " · Sample" : ""}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -188,19 +206,24 @@ export function OffersAdmin() {
                     className="btn-ghost min-h-11 px-3 text-[0.7rem]"
                     onClick={() => {
                       setError("");
+                      setSource(o.poster_url?.startsWith("https://") ? "url" : "upload");
                       setDraft({
                         id: o.id,
                         title: o.title,
                         description: o.description,
                         offer_type: o.offer_type,
-                        discount_type: o.discount_type,
-                        discount_value: String(o.discount_value),
+                        discount_type: o.discount_value === 0 ? "none" : o.discount_type,
+                        discount_value: String(o.discount_value || 10),
                         coupon_code: o.coupon_code ?? "",
                         min_order_amount: String(o.min_order_amount),
                         starts_at: toLocal(o.starts_at),
                         ends_at: toLocal(o.ends_at),
                         is_active: o.is_active,
-                        productIds: o.offer_products.map((x) => x.product_id),
+                        poster_url: o.poster_url ?? "",
+                        poster_alt: o.poster_alt ?? "",
+                        poster_order: String(o.poster_order ?? 0),
+                        link_url: o.link_url ?? "",
+                        needsPoster: Boolean(o.poster_url),
                       });
                     }}
                   >
@@ -229,10 +252,10 @@ export function OffersAdmin() {
               </Labeled>
               {draft.offer_type !== "free_delivery" ? (
                 <Labeled label="Discount type">
-                  <Pick label="Discount type" value={draft.discount_type} onChange={(v) => set("discount_type", v)} options={[{ value: "percentage", label: "Percentage (%)" }, { value: "fixed", label: "Fixed amount (৳)" }]} />
+                  <Pick label="Discount type" value={draft.discount_type} onChange={(v) => set("discount_type", v)} options={[{ value: "none", label: "No discount (poster only)" }, { value: "percentage", label: "Percentage (%)" }, { value: "fixed", label: "Fixed amount (৳)" }]} />
                 </Labeled>
               ) : null}
-              {draft.offer_type !== "free_delivery" ? (
+              {draft.offer_type !== "free_delivery" && draft.discount_type !== "none" ? (
                 <Labeled label={draft.discount_type === "percentage" ? "Percent off" : "Amount off (৳)"}>
                   <input className="field" inputMode="numeric" value={draft.discount_value} onChange={(e) => set("discount_value", e.target.value)} />
                 </Labeled>
@@ -250,26 +273,45 @@ export function OffersAdmin() {
                 <input className="field" type="datetime-local" value={draft.ends_at} onChange={(e) => set("ends_at", e.target.value)} />
               </Labeled>
             </div>
-            {draft.offer_type !== "free_delivery" ? (
-              <fieldset>
-                <legend className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                  Perfumes {draft.offer_type === "combo" ? "(pick the set)" : "(none ticked = all perfumes)"}
-                </legend>
-                <div className="mt-2 grid max-h-56 gap-1 overflow-y-auto border border-border p-2 sm:grid-cols-2" data-lenis-prevent>
-                  {products.data?.map((p) => {
-                    const on = draft.productIds.includes(p.id);
-                    return (
-                      <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-3 px-2 text-sm text-cream">
-                        <input type="checkbox" className="size-4 accent-(--copper)" checked={on} onChange={() => set("productIds", on ? draft.productIds.filter((x) => x !== p.id) : [...draft.productIds, p.id])} />
-                        <span className="min-w-0 truncate">
-                          {p.name} <span className="text-muted-foreground">· {p.brand}</span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
+            {draft.offer_type === "free_delivery" ? (
+              <p className="text-sm text-copper">This gives free delivery on every order that reaches the minimum.</p>
+            ) : draft.discount_type !== "none" ? (
+              <p className="text-sm text-copper">This discount changes prices on every perfume (an older offer keeps its own perfumes).</p>
             ) : null}
+            <fieldset className="grid gap-3 border border-border p-3">
+              <legend className="px-1 text-xs uppercase tracking-[0.16em] text-muted-foreground">Offer Poster Image</legend>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={source === "upload"} className={source === "upload" ? "btn" : "btn-ghost"} onClick={() => setSource("upload")}>Upload Image</button>
+                <button type="button" aria-pressed={source === "url"} className={source === "url" ? "btn" : "btn-ghost"} onClick={() => setSource("url")}>Image URL</button>
+              </div>
+              {source === "upload" ? (
+                <Labeled label={url ? "Replace with a file" : "Choose a file"} hint="JPG, PNG or WebP, up to 5 MB.">
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" disabled={uploading} onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+                </Labeled>
+              ) : (
+                <Labeled label="Poster image URL">
+                  <input type="url" className="field" placeholder="https://res.cloudinary.com/…" value={draft.poster_url} onChange={(e) => set("poster_url", e.target.value)} />
+                </Labeled>
+              )}
+              {uploading ? <p role="status" className="text-sm text-copper">Uploading…</p> : null}
+              {urlProblem ? <p role="alert" className="text-sm text-destructive">{urlProblem}</p> : null}
+              {url && !urlProblem ? (
+                <>
+                  <img key={url} src={url} alt="Poster preview" className="h-auto w-full max-w-xs rounded-xl" onLoad={() => setLoaded({ url, ok: true })} onError={() => setLoaded({ url, ok: false })} />
+                  {loaded?.url === url && !loaded.ok ? <p role="alert" className="text-sm text-destructive">This picture could not load.</p> : null}
+                  <button type="button" className="btn-ghost justify-self-start" onClick={() => set("poster_url", "")}>Remove image</button>
+                </>
+              ) : null}
+              <Labeled label="Poster Alt Text" hint="Describes the poster for visitors who cannot see it.">
+                <input className="field" maxLength={200} value={draft.poster_alt} onChange={(e) => set("poster_alt", e.target.value)} />
+              </Labeled>
+              <Labeled label="Poster Display Order" hint="Smaller numbers show first.">
+                <input className="field" inputMode="numeric" value={draft.poster_order} onChange={(e) => set("poster_order", e.target.value)} />
+              </Labeled>
+              <Labeled label="Destination link (optional)" hint="For example /shop. Empty: a click shows the offer details.">
+                <input className="field" value={draft.link_url} onChange={(e) => set("link_url", e.target.value)} />
+              </Labeled>
+            </fieldset>
             <label className="flex min-h-11 items-center gap-3 text-sm text-cream">
               <Switch checked={draft.is_active} onCheckedChange={(on) => set("is_active", on)} aria-label="Offer is on" />
               Offer is on
@@ -283,7 +325,7 @@ export function OffersAdmin() {
               <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>
                 Cancel
               </button>
-              <button type="submit" className="btn" disabled={save.isPending}>
+              <button type="submit" className="btn" disabled={save.isPending || uploading}>
                 {save.isPending ? "Saving…" : "Save offer"}
               </button>
             </div>

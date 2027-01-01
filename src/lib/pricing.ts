@@ -48,6 +48,11 @@ export interface Offer {
   isActive: boolean;
   isSample: boolean;
   productIds: string[];
+  /** A ready-made poster shown instead of the offer card. */
+  posterUrl?: string | undefined;
+  posterAlt?: string | undefined;
+  posterOrder?: number | undefined;
+  linkUrl?: string | undefined;
 }
 
 export interface Settings {

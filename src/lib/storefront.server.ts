@@ -73,6 +73,10 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       isActive: r.is_active,
       isSample: r.is_sample,
       productIds: r.offer_products.map((x) => x.product_id),
+      posterUrl: r.poster_url ?? undefined,
+      posterAlt: r.poster_alt || r.title,
+      posterOrder: r.poster_order ?? 0,
+      linkUrl: r.link_url ?? undefined,
     })),
     settings: {
       deliveryInside: s.data?.delivery_inside_dhaka ?? 0,
