@@ -100,7 +100,7 @@ export function SettingsAdmin() {
     if (settings.data) setForm({ inside: String(settings.data.delivery_inside_dhaka), outside: String(settings.data.delivery_outside_dhaka), whatsapp: settings.data.whatsapp_number, facebook: settings.data.facebook_url ?? "", instagram: settings.data.instagram_url ?? "" });
   }, [settings.data]);
 
-  // The link columns arrive with database/add-social-links.sql. Until then, the other settings must still save.
+  // The link columns arrive with drizzle/migrations/0008_social_links.sql. Until then, the other settings must still save.
   const socialReady = !!settings.data && "facebook_url" in settings.data && "instagram_url" in settings.data;
   const facebook = parseSocialUrl("facebook", form.facebook);
   const instagram = parseSocialUrl("instagram", form.instagram);

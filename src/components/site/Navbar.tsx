@@ -6,6 +6,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTri
 import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
 import { Logo } from "./Logo";
+import { SocialLinks } from "./SocialLinks";
 
 export const NAV_LINKS = [
   { to: "/shop", label: "Shop" },
@@ -18,7 +19,7 @@ export const NAV_LINKS = [
 export function Navbar() {
   const c=useContent("header");
   const links=NAV_LINKS.map((l,i)=>{ const n = l.to === "/contact" ? 5 : i; return {...l,label:c(`nav_${n}_label`,l.label),href:c(`nav_${n}_link`,l.to)}; });
-  const { offers } = useStore();
+  const { offers, settings } = useStore();
   const { count } = useCart();
   const hasOffer = offers.length > 0;
   const [solid, setSolid] = useState(false);
@@ -69,6 +70,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center justify-self-end">
+          <SocialLinks compact className="hidden items-center lg:flex" facebookUrl={settings.facebookUrl} instagramUrl={settings.instagramUrl} />
           <Link to="/shop" aria-label="Search the shop" className={`${iconBtn} max-sm:hidden`}>
             <Search className="size-5" strokeWidth={1.4} />
           </Link>
@@ -108,6 +110,7 @@ export function Navbar() {
                   ))}
                 </nav>
                 <div className="mt-auto flex flex-col gap-3 pt-10">
+                  <SocialLinks className="flex justify-center gap-3" facebookUrl={settings.facebookUrl} instagramUrl={settings.instagramUrl} />
                   <SheetClose asChild>
                     <Link to="/cart" className="btn">
                       Bag ({count})

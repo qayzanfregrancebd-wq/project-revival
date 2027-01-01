@@ -9,9 +9,14 @@ const ICONS = {
 export function SocialLinks({
   facebookUrl,
   instagramUrl,
+  compact = false,
+  className = "mt-6 flex gap-3",
 }: {
   facebookUrl: string;
   instagramUrl: string;
+  /** Plain small icons, for the header bar. */
+  compact?: boolean;
+  className?: string;
 }) {
   const links = [
     { key: "facebook", label: "Facebook", href: facebookUrl },
@@ -21,7 +26,7 @@ export function SocialLinks({
   if (shown.length === 0) return null;
 
   return (
-    <ul aria-label="Follow Qayzan" className="mt-6 flex gap-3">
+    <ul aria-label="Follow Qayzan" className={className}>
       {shown.map((l) => (
         <li key={l.key}>
           <a
@@ -30,7 +35,11 @@ export function SocialLinks({
             rel="noopener noreferrer"
             aria-label={`Qayzan on ${l.label} (opens in a new tab)`}
             title={l.label}
-            className="grid size-11 place-items-center rounded-full border border-copper/35 text-copper transition-colors duration-300 hover:border-copper hover:bg-copper hover:text-background focus-visible:border-copper"
+            className={
+              compact
+                ? "grid size-9 place-items-center text-cream transition-colors hover:text-copper"
+                : "grid size-11 place-items-center rounded-full border border-copper/35 text-copper transition-colors duration-300 hover:border-copper hover:bg-copper hover:text-background focus-visible:border-copper"
+            }
           >
             <svg
               viewBox="0 0 24 24"
