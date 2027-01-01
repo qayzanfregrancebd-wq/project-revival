@@ -56,7 +56,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           className="absolute inset-0 size-full object-contain p-[12%] transition-transform duration-700 ease-(--ease-out) group-hover:scale-108 group-active:scale-108"
         />
         {sale ? <DiscountBadge label={discountLabel(sale.offer)} className="absolute left-2 top-2 z-[5]" /> : null}
-        {soldOut ? <span className="absolute right-2 top-2 z-[5] bg-background/80 px-2 py-1 text-[0.65rem] uppercase tracking-widest text-muted-foreground">Sold out</span> : null}
+        {soldOut ? <span className="absolute right-2 top-2 z-[5] bg-background/80 px-2 py-1 text-[0.65rem] uppercase tracking-widest text-muted-foreground">Out of stock</span> : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
         <p className="truncate text-[0.68rem] uppercase tracking-[0.2em] text-copper">{product.brand}</p>

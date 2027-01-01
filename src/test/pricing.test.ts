@@ -5,7 +5,7 @@ const NOW = Date.parse("2026-12-28T00:00:00Z");
 const settings: Settings = { deliveryInside: 70, deliveryOutside: 130, whatsappNumber: "", facebookUrl: "", instagramUrl: "" };
 const product = (id: string): Product => ({
   id, slug: id, name: id, brand: "Q", category: "designer", scentFamily: "Woody", notes: "", description: "",
-  imageKey: "bottle-signature", imageUrl: null, images: [], isFeatured: false,
+  imageKey: "bottle-signature", imageUrl: null, images: [], isFeatured: false, sellableMl: 93,
   sizes: [{ id: `${id}-3`, ml: 3, price: 250, stock: 5 }, { id: `${id}-10`, ml: 10, price: 1050, stock: 5 }],
 });
 const ten = (p: Product) => p.sizes[1]!;

@@ -1,13 +1,14 @@
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { MessageCircle, Minus, Plus } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { meta } from "@/components/site/PageHeader";
 import { ProductPic } from "@/components/site/Pic";
 import { DiscountBadge, PriceTag } from "@/components/site/ProductCard";
 import { orderItemText, useSiteOrigin, whatsappLink } from "@/components/site/whatsapp";
 import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
-import { discountLabel, formatTaka, MAX_QTY } from "@/lib/pricing";
+import { bagMl, discountLabel, formatTaka, MAX_QTY } from "@/lib/pricing";
 import { getStorefront } from "@/lib/storefront.functions";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -62,7 +63,7 @@ function Failed({ error, reset }: ErrorComponentProps) {
 function ProductPage() {
   const { slug } = Route.useParams();
   const { products, settings, saleOf } = useStore();
-  const { add } = useCart();
+  const { add, items } = useCart();
   const origin = useSiteOrigin();
   const product = products.find((p) => p.slug === slug);
   const [choice, setChoice] = useState<string | null>(null);
@@ -72,20 +73,25 @@ function ProductPage() {
   if (!product) return <Missing />;
 
   // Only decants are sold. Defaults to the smallest size; null when no sizes are set yet.
-  const size = product.sizes.find((s) => s.id === choice) ?? product.sizes[0] ?? null;
+  const size = product.sizes.find((s) => s.id === choice && s.stock > 0) ?? product.sizes.find((s) => s.stock > 0) ?? product.sizes[0] ?? null;
   const sale = size ? saleOf(product, size) : null;
   const price = sale?.price ?? size?.price ?? 0;
   const label = size ? `${product.name} ${size.ml}ml decant` : product.name;
   const soldOut = !size || size.stock <= 0;
+  // How many more of this size fit beside what is already in the bag.
+  const room = size ? Math.max(0, Math.floor((product.sellableMl - bagMl(items, product)) / size.ml)) : 0;
+  const count = Math.max(1, Math.min(qty, room));
   // Shows the main picture unless the visitor picked another one of this perfume.
   const picture = shown && product.images.includes(shown) ? shown : null;
   const addToBag = () => {
-    if (size) add(product.id, size.id, label, qty);
+    if (!size) return;
+    if (room < 1) toast.error("Your bag already holds all the available stock of this perfume.");
+    else add(product.id, size.id, label, count);
   };
   const wa = whatsappLink(
     settings.whatsappNumber,
     size
-      ? `Hello Qayzan, I'd like to order:\n${orderItemText({ name: product.name, slug: product.slug, ml: size.ml, qty, unitPrice: price }, origin)}`
+      ? `Hello Qayzan, I'd like to order:\n${orderItemText({ name: product.name, slug: product.slug, ml: size.ml, qty: count, unitPrice: price }, origin)}`
       : `Hello Qayzan, when will ${product.name} decants be available?${origin ? `\n${origin}/product/${encodeURIComponent(product.slug)}` : ""}`,
   );
 
@@ -139,11 +145,11 @@ function ProductPage() {
                     return (
                       <label
                         key={s.id}
-                        className={`relative flex min-h-16 cursor-pointer flex-col justify-center border px-3 py-2 text-center transition-colors ${
-                          on ? "border-copper bg-copper/10" : "border-border hover:border-copper/60"
-                        } ${out ? "opacity-50" : ""}`}
+                        className={`relative flex min-h-16 flex-col justify-center border px-3 py-2 text-center transition-colors ${
+                          on && !out ? "border-copper bg-copper/10" : "border-border hover:border-copper/60"
+                        } ${out ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                       >
-                        <input type="radio" name="size" value={s.id} checked={on} onChange={() => setChoice(s.id)} className="sr-only" />
+                        <input type="radio" name="size" value={s.id} checked={on && !out} disabled={out} onChange={() => setChoice(s.id)} className="sr-only" />
                         <span className="text-sm font-normal text-cream">{s.ml}ml</span>
                         <span className="price mt-0.5 text-xs text-muted-foreground">
                           {optSale !== null ? (
@@ -154,7 +160,7 @@ function ProductPage() {
                             formatTaka(s.price)
                           )}
                         </span>
-                        {out ? <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">Sold out</span> : null}
+                        {out ? <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">Out of stock</span> : null}
                       </label>
                     );
                   })}
@@ -171,18 +177,18 @@ function ProductPage() {
             {size ? (
               <>
                 <div className="flex items-center border border-border" role="group" aria-label="Quantity">
-                  <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 place-items-center text-cream hover:text-copper">
+                  <button type="button" aria-label="Decrease quantity" onClick={() => setQty(Math.max(1, count - 1))} className="grid size-11 place-items-center text-cream hover:text-copper">
                     <Minus className="size-4" />
                   </button>
                   <span className="w-9 text-center tabular-nums" aria-live="polite">
-                    {qty}
+                    {count}
                   </span>
-                  <button type="button" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(MAX_QTY, Math.max(1, size.stock), q + 1))} className="grid size-11 place-items-center text-cream hover:text-copper">
+                  <button type="button" aria-label="Increase quantity" onClick={() => setQty(Math.min(MAX_QTY, Math.max(1, room), count + 1))} className="grid size-11 place-items-center text-cream hover:text-copper">
                     <Plus className="size-4" />
                   </button>
                 </div>
                 <button type="button" disabled={soldOut} onClick={addToBag} className="btn flex-1 max-lg:hidden">
-                  {soldOut ? "Sold out" : "Add to bag"}
+                  {soldOut ? "Out of stock" : "Add to bag"}
                 </button>
               </>
             ) : null}
@@ -211,7 +217,7 @@ function ProductPage() {
               <PriceTag base={size.price} sale={sale?.price ?? null} className="text-base" />
             </div>
             <button type="button" disabled={soldOut} onClick={addToBag} className="btn shrink-0">
-              {soldOut ? "Sold out" : "Add to bag"}
+              {soldOut ? "Out of stock" : "Add to bag"}
             </button>
           </div>
         </div>

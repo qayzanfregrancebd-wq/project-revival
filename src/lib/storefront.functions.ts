@@ -1,6 +1,6 @@
 import type { WebsiteContent } from "./website-content";
 import { createServerFn } from "@tanstack/react-start";
-import { computeCart } from "./pricing";
+import { computeCart, shortage } from "./pricing";
 import { emailSchema, orderSchema } from "./order-schema";
 import { loadCatalog, publicClient } from "./storefront.server";
 
@@ -33,11 +33,11 @@ export const placeOrder = createServerFn({ method: "POST" })
     });
     if (totals.missing.length > 0 || totals.lines.length === 0)
       return { ok: false, error: "Some items in your bag are no longer available. Please review your bag." };
-    const short = totals.lines.find((l) => l.stock < l.qty);
+    const short = shortage(totals.lines);
     if (short)
       return {
         ok: false,
-        error: `Only ${short.stock} of ${short.product.name} ${short.size.ml}ml left in stock.`,
+        error: `Not enough ${short.product.name} left: your bag needs ${short.neededMl}ml and ${short.product.sellableMl}ml is available.`,
       };
 
     const orderNumber = `QZ-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 900 + 100)}`;
@@ -52,6 +52,7 @@ export const placeOrder = createServerFn({ method: "POST" })
         product_id: l.product.id,
         name: l.product.name,
         size: `${l.size.ml}ml decant`,
+        size_ml: l.size.ml,
         qty: l.qty,
         original_price: l.originalPrice,
         unit_price: l.unitPrice,
@@ -66,10 +67,6 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (error) {
       console.error(error);
       return { ok: false, error: "We could not place your order. Please try again." };
-    }
-    for (const l of totals.lines) {
-      const { error: stockError } = await supabaseAdmin.from("product_sizes").update({ stock: l.stock - l.qty }).eq("id", l.size.id).gte("stock", l.qty);
-      if (stockError) console.error(stockError);
     }
     return {
       ok: true,

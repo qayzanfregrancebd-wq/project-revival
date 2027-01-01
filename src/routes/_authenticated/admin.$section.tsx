@@ -1,5 +1,6 @@
 import { ContentAdmin } from "@/components/admin/ContentAdmin";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { InventoryAdmin } from "@/components/admin/InventoryAdmin";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
 import { PosterAdmin } from "@/components/admin/PosterAdmin";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
@@ -71,7 +72,7 @@ function SectionPage() {
     case "settings":
       return <SettingsAdmin />;
     case "inventory":
-      return <ComingNext title="Inventory" text="Low-stock alerts, stock change history and archiving are the next part of the upgrade. Until then, stock is set per size in Perfumes." />;
+      return <InventoryAdmin />;
     case "content":
       return <ContentAdmin />;
     case "customers":

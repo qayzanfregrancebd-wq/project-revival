@@ -21,7 +21,6 @@ interface SizeDraft {
   id: string | null;
   ml: string;
   price: string;
-  stock: string;
 }
 const blank = () => ({
   id: null as string | null,
@@ -37,7 +36,7 @@ const blank = () => ({
   legacy_url: "",
   is_featured: false,
   is_active: true,
-  sizes: DEFAULT_SIZES.map((ml): SizeDraft => ({ id: null, ml: String(ml), price: "", stock: "0" })),
+  sizes: DEFAULT_SIZES.map((ml): SizeDraft => ({ id: null, ml: String(ml), price: "" })),
 });
 type Draft = ReturnType<typeof blank>;
 
@@ -98,7 +97,7 @@ export function ProductsAdmin() {
         if (e) throw e;
       }
       for (const s of keep) {
-        const sizeRow = { product_id: id, size_ml: num(s.ml), price: num(s.price), stock: num(s.stock) };
+        const sizeRow = { product_id: id, size_ml: num(s.ml), price: num(s.price) };
         const { error: e } = s.id ? await supabase.from("product_sizes").update(sizeRow).eq("id", s.id) : await supabase.from("product_sizes").insert(sizeRow);
         if (e) throw e;
       }
@@ -182,7 +181,7 @@ export function ProductsAdmin() {
                     legacy_url: p.product_images.length === 0 ? (p.image_url ?? "") : "",
                     is_featured: p.is_featured,
                     is_active: p.is_active,
-                    sizes: [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => ({ id: s.id, ml: String(s.size_ml), price: String(s.price), stock: String(s.stock) })),
+                    sizes: [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => ({ id: s.id, ml: String(s.size_ml), price: String(s.price) })),
                   });
                 }}
               >
@@ -194,7 +193,7 @@ export function ProductsAdmin() {
         ))}
       </ul>
 
-      <Modal open={draft !== null} onClose={() => setDraft(null)} title={draft?.id ? "Edit perfume" : "New perfume"} description="Prices are in ৳. Sizes left without a price are not sold.">
+      <Modal open={draft !== null} onClose={() => setDraft(null)} title={draft?.id ? "Edit perfume" : "New perfume"} description="Prices are in ৳. Sizes left without a price are not sold. Stock is shared by all sizes: manage it in Inventory.">
         {draft ? (
           <form onSubmit={onSubmit} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -221,23 +220,21 @@ export function ProductsAdmin() {
             <fieldset>
               <legend className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Decant sizes</legend>
               <div className="mt-2 grid gap-2">
-                <div className="grid grid-cols-[1fr_1fr_1fr_2.75rem] gap-2 text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+                <div className="grid grid-cols-[1fr_1fr_2.75rem] gap-2 text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
                   <span>Size (ml)</span>
                   <span>Price (৳)</span>
-                  <span>Stock</span>
                   <span />
                 </div>
                 {draft.sizes.map((s, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_1fr_1fr_2.75rem] gap-2">
+                  <div key={i} className="grid grid-cols-[1fr_1fr_2.75rem] gap-2">
                     <input aria-label={`Size ${i + 1} in ml`} className="field px-2" inputMode="numeric" value={s.ml} onChange={(e) => setSize(i, "ml", e.target.value)} />
                     <input aria-label={`Price for size ${i + 1}`} className="field px-2" inputMode="numeric" value={s.price} onChange={(e) => setSize(i, "price", e.target.value)} />
-                    <input aria-label={`Stock for size ${i + 1}`} className="field px-2" inputMode="numeric" value={s.stock} onChange={(e) => setSize(i, "stock", e.target.value)} />
                     <button type="button" aria-label={`Remove size ${i + 1}`} className="grid size-11 place-items-center border border-border text-muted-foreground hover:text-copper" onClick={() => set("sizes", draft.sizes.filter((_, j) => j !== i))}>
                       ×
                     </button>
                   </div>
                 ))}
-                <button type="button" className="btn-ghost justify-self-start" onClick={() => set("sizes", [...draft.sizes, { id: null, ml: "", price: "", stock: "0" }])}>
+                <button type="button" className="btn-ghost justify-self-start" onClick={() => set("sizes", [...draft.sizes, { id: null, ml: "", price: "" }])}>
                   Add a size
                 </button>
               </div>

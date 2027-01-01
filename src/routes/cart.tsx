@@ -5,7 +5,7 @@ import { EmptyState, PageHeader } from "@/components/site/PageHeader";
 import { ProductPic } from "@/components/site/Pic";
 import { useCart } from "@/hooks/use-cart";
 import { useCartTotals } from "@/hooks/use-cart-totals";
-import { formatTaka } from "@/lib/pricing";
+import { bagMl, formatTaka } from "@/lib/pricing";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Bag | Qayzan Fragrance" }, { name: "description", content: "Review the perfumes in your bag." }, { name: "robots", content: "noindex" }] }),
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { setQty, remove, ready } = useCart();
+  const { items, setQty, remove, ready } = useCart();
   const totals = useCartTotals("inside");
   const qtyBtn = "grid size-11 place-items-center text-cream hover:text-copper";
 
@@ -64,7 +64,7 @@ function CartPage() {
                         <span className="text-cream">{formatTaka(l.lineTotal)}</span>
                       </p>
                     </div>
-                    {l.qty > l.stock ? <p className="text-xs text-destructive">Only {l.stock} left in stock.</p> : null}
+                    {bagMl(items, l.product) > l.product.sellableMl ? <p className="text-xs text-destructive">Only {l.product.sellableMl}ml of this perfume is available. Lower the quantity or choose a smaller size.</p> : null}
                   </div>
                 </li>
               ))}

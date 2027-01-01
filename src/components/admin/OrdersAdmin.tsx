@@ -31,7 +31,7 @@ export function OrdersAdmin() {
       const { error } = await supabase.from("orders").update({ status: v.status }).eq("id", v.id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "orders"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
     onError: (e: Error) => toast.error(e.message),
   });
 

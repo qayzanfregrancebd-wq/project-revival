@@ -8,6 +8,7 @@ export interface ProductSize {
   id: string;
   ml: number;
   price: number;
+  /** How many of this size the shared stock can fill. */
   stock: number;
 }
 
@@ -25,6 +26,8 @@ export interface Product {
   /** Uploaded pictures, main one first. Empty when the perfume has none. */
   images: string[];
   isFeatured: boolean;
+  /** Millilitres available to sell, shared by every size. */
+  sellableMl: number;
   /** Decant sizes: the only thing sold. A perfume without sizes cannot be bought. */
   sizes: ProductSize[];
 }
@@ -139,6 +142,18 @@ export function bestAutoOffer(
 
 export const cheapestSize = (p: Product): ProductSize | null =>
   p.sizes.reduce<ProductSize | null>((min, s) => (!min || s.price < min.price ? s : min), null);
+
+/** Total ml of one perfume in the bag, across all sizes. */
+export const bagMl = (items: CartItem[], p: Product): number =>
+  items.reduce((sum, i) => (i.productId === p.id ? sum + (p.sizes.find((s) => s.id === i.sizeId)?.ml ?? 0) * i.qty : sum), 0);
+
+/** The first perfume whose bag lines together need more than is available. */
+export function shortage(lines: CartLine[]): { product: Product; neededMl: number } | null {
+  const need = new Map<string, number>();
+  for (const l of lines) need.set(l.product.id, (need.get(l.product.id) ?? 0) + l.size.ml * l.qty);
+  const hit = lines.find((l) => (need.get(l.product.id) ?? 0) > l.product.sellableMl);
+  return hit ? { product: hit.product, neededMl: need.get(hit.product.id) ?? 0 } : null;
+}
 
 export function computeCart(input: {
   items: CartItem[];

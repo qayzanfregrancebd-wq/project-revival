@@ -37,3 +37,4 @@ use the editor.
 - Store images are Lovable asset pointers under `src/assets`, mapped by name in `src/lib/images.ts`.
 - Admin-uploaded pictures go to the private `product-images` storage bucket through `uploadImage` in `src/lib/media.ts`, are recorded in `public.media`, and are shown to visitors through `/api/media/<path>` (`src/routes/api/media.$.ts`). Why: public buckets are blocked in this workspace, and one library keeps pictures reusable.
 - A perfume's pictures live in `public.product_images` (saved with the `set_product_images` function, first = main); a trigger copies the main one into `products.image_url`, which the storefront reads. Never write `products.image_url` from app code.
+- Stock is one millilitre balance per perfume (`perfume_inventory`), changed only by database functions and the order status trigger (deducts on `confirmed`). Never write it, or `product_sizes.stock`, from app code. Why: history stays complete and overselling is impossible.

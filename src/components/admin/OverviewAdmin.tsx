@@ -31,7 +31,7 @@ export function OverviewAdmin() {
     { label: "Orders waiting", value: String(n("pending_orders")), note: `${n("orders")} orders in total`, to: "orders" },
     { label: "Sales", value: formatTaka(n("sales")), note: "All orders except cancelled", to: "orders" },
     { label: "Perfumes", value: String(n("perfumes")), note: `${n("hidden_perfumes")} hidden from the shop`, to: "perfumes" },
-    { label: "Low stock", value: String(n("low_stock")), note: `Sizes with 5 or fewer left · ${n("out_of_stock")} sold out`, to: "perfumes" },
+    { label: "Low stock", value: String(n("low_stock")), note: `Some sizes unavailable · ${n("out_of_stock")} fully out of stock`, to: "inventory" },
     { label: "Offers running", value: String(n("live_offers")), note: "Live right now", to: "offers" },
     { label: "Pictures", value: String(n("pictures")), note: "In the image library", to: "images" },
     { label: "Newsletter", value: String(n("subscribers")), note: "People on the list", to: "customers" },

@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { sellableStock } from "./inventory";
 import type { DiscountType, Offer, OfferType, Product, Settings } from "./pricing";
 import { safeSocialUrl } from "./social";
 
@@ -22,16 +23,20 @@ export function publicClient(): Db {
 }
 
 export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers: Offer[]; settings: Settings }> {
-  const [p, o, s] = await Promise.all([
+  const [p, o, s, ml] = await Promise.all([
     db.from("products").select("*, product_sizes(id, size_ml, price, stock), product_images(url, position, is_primary)").eq("is_active", true).order("created_at").order("id"),
     db.from("offers").select("*, offer_products(product_id)").eq("is_active", true).order("created_at").order("id"),
     db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+    sellableStock(db),
   ]);
   if (p.error) throw new Error(p.error.message);
   if (o.error) throw new Error(o.error.message);
   if (s.error) throw new Error(s.error.message);
   return {
-    products: p.data.map((r) => ({
+    products: p.data.map((r) => {
+      const sellableMl = ml.get(r.id) ?? 0;
+      return {
+      sellableMl,
       id: r.id,
       slug: r.slug,
       name: r.name,
@@ -45,9 +50,10 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       images: [...r.product_images].sort((x, y) => Number(y.is_primary) - Number(x.is_primary) || x.position - y.position).map((x) => x.url),
       isFeatured: r.is_featured,
       sizes: r.product_sizes
-        .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: z.stock }))
+        .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: Math.floor(sellableMl / z.size_ml) }))
         .sort((x, y) => x.ml - y.ml),
-    })),
+      };
+    }),
     offers: o.data.map((r) => ({
       id: r.id,
       title: r.title,
