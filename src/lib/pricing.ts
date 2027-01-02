@@ -18,8 +18,8 @@ export interface ProductSize {
 
 /** "6 ml", or "6 ml × 3" for a multiple. */
 export const sizeLabel = (ml: number, multiplier = 1): string => (multiplier > 1 ? `${ml} ml × ${multiplier}` : `${ml} ml`);
-/** Millilitres one of this option takes from the perfume's stock. */
-export const unitMl = (s: { ml: number; multiplier?: number | undefined }): number => s.ml * (s.multiplier ?? 1);
+/** Millilitres one of this option takes from stock. The multiplier is a label only, for now. */
+export const unitMl = (s: { ml: number; multiplier?: number | undefined }): number => s.ml;
 
 export interface Product {
   id: string;
@@ -166,7 +166,7 @@ export const cheapestSize = (p: Product): ProductSize | null =>
 
 /** Total ml of one perfume in the bag, across all sizes. */
 export const bagMl = (items: CartItem[], p: Product): number =>
-  items.reduce((sum, i) => (i.productId === p.id ? sum + (p.sizes.find((s) => s.id === i.sizeId)?.ml ?? 0) * (p.sizes.find((s) => s.id === i.sizeId)?.multiplier ?? 1) * i.qty : sum), 0);
+  items.reduce((sum, i) => (i.productId === p.id ? sum + (p.sizes.find((s) => s.id === i.sizeId)?.ml ?? 0) * i.qty : sum), 0);
 
 /** The first perfume whose bag lines together need more than is available. */
 export function shortage(lines: CartLine[]): { product: Product; neededMl: number } | null {

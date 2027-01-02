@@ -58,7 +58,7 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       images: [...r.product_images].sort((x, y) => Number(y.is_primary) - Number(x.is_primary) || x.position - y.position).map((x) => x.url),
       isFeatured: r.is_featured,
       sizes: r.product_sizes
-        .map((z) => ({ id: z.id, ml: z.size_ml, multiplier: multiplierOf(z), price: z.price, stock: Math.floor(sellableMl / (z.size_ml * multiplierOf(z))), salePrice: discountedPrice(discountOf.get(r.id), z.id, z.price) }))
+        .map((z) => ({ id: z.id, ml: z.size_ml, multiplier: multiplierOf(z), price: z.price, stock: Math.floor(sellableMl / z.size_ml), salePrice: discountedPrice(discountOf.get(r.id), z.id, z.price) }))
         .sort((x, y) => x.ml - y.ml || x.multiplier - y.multiplier),
       };
     }),

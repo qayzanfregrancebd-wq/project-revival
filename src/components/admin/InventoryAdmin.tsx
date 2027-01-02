@@ -59,7 +59,7 @@ export function InventoryAdmin() {
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {rows.data?.map((r) => {
           const sellable = Math.max(r.physical_ml - r.reserve_ml - r.waiting_ml, 0);
-          const sizes = (options.data ?? []).filter((s) => s.product_id === r.product_id).map((s) => ({ id: s.id, label: sizeLabel(s.size_ml, s.multiplier), ok: s.size_ml * (s.multiplier ?? 1) <= sellable }));
+          const sizes = (options.data ?? []).filter((s) => s.product_id === r.product_id).map((s) => ({ id: s.id, label: sizeLabel(s.size_ml, s.multiplier), ok: s.size_ml <= sellable }));
           const available = sizes.filter((s) => s.ok);
           const tone =
             available.length === 0
