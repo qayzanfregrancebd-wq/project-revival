@@ -4,6 +4,7 @@ import { useStore } from "@/hooks/use-store";
 import { cheapestSize, discountLabel, formatTaka, type Product } from "@/lib/pricing";
 import { ProductPic } from "./Pic";
 import { BrandLinks } from "./BrandLinks";
+import { GenderTag } from "./GenderTag";
 
 /** What a card shows for a perfume: its smallest decant. size is null when no sizes are set yet. */
 export function useCardPrice(product: Product) {
@@ -67,6 +68,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           </Link>
         </h3>
         <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{product.notes}</p>
+        <GenderTag gender={product.gender} className="mt-2" />
         {size ? <PriceTag base={base} sale={sale?.price ?? null} isFrom={isFrom} className="mt-2 text-base" /> : <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">Sizes coming soon</p>}
         <div className="mt-auto pt-3">
           <Link to="/product/$slug" params={{ slug: product.slug }} className="btn-ghost w-full px-2 text-[0.7rem]">
