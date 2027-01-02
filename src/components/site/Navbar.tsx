@@ -50,7 +50,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-[transform,background-color,border-color] duration-500 ease-(--ease-out) ${
+      className={`fixed inset-x-0 top-[var(--strip-offset,0px)] z-50 border-b transition-[transform,top,background-color,border-color] duration-500 ease-(--ease-out) ${
         hidden && !open ? "-translate-y-full" : "translate-y-0"
       } ${solid ? "border-border bg-background/75 backdrop-blur-md" : "border-transparent bg-transparent"}`}
     >
