@@ -5,6 +5,7 @@ import { sellableStock } from "./inventory";
 import type { DiscountType, Offer, OfferType, Product, Settings } from "./pricing";
 import { safeSocialUrl } from "./social";
 import { brandsOf } from "./brands";
+import { genderOf } from "./gender";
 
 export type Db = SupabaseClient<Database>;
 
@@ -53,6 +54,7 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       brands: brandsOf(r),
       category: r.category,
       scentFamily: r.scent_family,
+      gender: genderOf((r as { gender?: unknown }).gender),
       notes: r.notes,
       description: r.description,
       imageKey: r.image_key,

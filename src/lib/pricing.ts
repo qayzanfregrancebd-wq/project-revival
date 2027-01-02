@@ -30,6 +30,8 @@ export interface Product {
   brands?: string[] | undefined;
   category: string;
   scentFamily: string;
+  /** null or missing until the admin chooses one. */
+  gender?: import("./gender").Gender | null;
   notes: string;
   description: string;
   imageKey: string;
