@@ -12,6 +12,7 @@ function DecantsPage() {
   const { products } = useStore();
   const list = products.filter((p) => p.sizes.length > 0);
   const sizes = [...new Set(list.flatMap((p) => p.sizes.map((s) => s.ml)))].sort((a, b) => a - b);
+  const inStock = (ml: number) => list.some((p) => p.sizes.some((s) => s.ml === ml && s.stock > 0));
   return (
     <>
       <PageHeader eyebrow="Try before you commit" title="Decants">
@@ -19,8 +20,8 @@ function DecantsPage() {
         {sizes.length > 0 ? (
           <ul className="mt-5 flex flex-wrap justify-center gap-2" aria-label="Available sizes">
             {sizes.map((ml) => (
-              <li key={ml} className="border border-copper/50 px-3 py-1.5 text-xs tracking-[0.16em] text-copper">
-                {ml}ml
+              <li key={ml} className={`border px-3 py-1.5 text-xs tracking-[0.16em] ${inStock(ml) ? "border-copper/50 text-copper" : "border-border text-muted-foreground"}`}>
+                {ml}ml{inStock(ml) ? "" : " · Out of stock"}
               </li>
             ))}
           </ul>

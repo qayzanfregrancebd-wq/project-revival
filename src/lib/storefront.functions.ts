@@ -70,6 +70,8 @@ export const placeOrder = createServerFn({ method: "POST" })
     if (error && data.email && error.code === "PGRST204") ({ error } = await supabaseAdmin.from("orders").insert(order));
     if (error) {
       console.error(error);
+      // The database refuses the order if another customer took the stock a moment earlier.
+      if (error.message.startsWith("Not enough stock")) return { ok: false, error: error.message };
       return { ok: false, error: "We could not place your order. Please try again." };
     }
     return {

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useLiveStock } from "@/hooks/use-live-stock";
 import {
   Outlet,
   Link,
@@ -125,6 +126,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useLocation({ select: (l) => l.pathname });
+  useLiveStock();
 
   return (
     <QueryClientProvider client={queryClient}>

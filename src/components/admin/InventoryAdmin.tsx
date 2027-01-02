@@ -28,6 +28,7 @@ export function InventoryAdmin() {
   const rows = useQuery({
     queryKey: ["admin", "inventory"],
     queryFn: () => adminInventory(supabase),
+    refetchInterval: 15_000,
   });
   const current = rows.data?.find((r) => r.product_id === open) ?? null;
 
@@ -42,12 +43,11 @@ export function InventoryAdmin() {
   return (
     <div>
       <p className="text-sm text-muted-foreground">
-        One stock per perfume, shared by every decant size. Stock is deducted when an order is
-        confirmed.
+        One stock per perfume, shared by every decant size. A pending order holds its ml, which is deducted when you confirm.
       </p>
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {rows.data?.map((r) => {
-          const sellable = Math.max(r.physical_ml - r.reserve_ml, 0);
+          const sellable = Math.max(r.physical_ml - r.reserve_ml - r.waiting_ml, 0);
           const available = r.sizes.filter((ml) => ml <= sellable);
           const tone =
             available.length === 0
@@ -61,7 +61,7 @@ export function InventoryAdmin() {
               className="grid min-w-0 content-start gap-3 border border-border bg-card p-4"
             >
               <h3 className="truncate font-display text-2xl text-cream">{r.name}</h3>
-              <dl className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+              <dl className="grid grid-cols-4 gap-2 text-xs text-muted-foreground">
                 <div>
                   <dt>Physical</dt>
                   <dd className="price text-xl text-cream">{r.physical_ml}ml</dd>
@@ -69,6 +69,10 @@ export function InventoryAdmin() {
                 <div>
                   <dt>Reserve</dt>
                   <dd className="price text-xl text-cream">{r.reserve_ml}ml</dd>
+                </div>
+                <div>
+                  <dt>Pending</dt>
+                  <dd className="price text-xl text-cream">{r.waiting_ml}ml</dd>
                 </div>
                 <div>
                   <dt>Sellable</dt>
@@ -87,12 +91,6 @@ export function InventoryAdmin() {
               </ul>
               <p className="text-xs text-muted-foreground">
                 Sold {r.sold_ml}ml · Decanted {r.decanted_ml}ml
-                {r.waiting_ml > 0 ? (
-                  <span className={r.waiting_ml > sellable ? "text-destructive" : ""}>
-                    {" "}
-                    · Pending orders {r.waiting_ml}ml
-                  </span>
-                ) : null}
               </p>
               <button
                 type="button"
