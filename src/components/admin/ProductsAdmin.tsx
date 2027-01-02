@@ -8,6 +8,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { ProductImagesField, type DraftImage } from "./ProductImagesField";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
+import { matches, NoResults, SearchBar, useSearch } from "./search";
 
 type ProductRow = Tables<"products"> & { product_sizes: Tables<"product_sizes">[]; product_images: Tables<"product_images">[] };
 const sortedImages = (p: ProductRow): DraftImage[] =>
@@ -47,6 +48,7 @@ export function ProductsAdmin() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState("");
 
+  const search = useSearch();
   const products = useQuery({
     queryKey: ["admin", "products"],
     queryFn: async () => {
@@ -122,6 +124,8 @@ export function ProductsAdmin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const shown = (products.data ?? []).filter((p) => matches(search.query, p.name, p.brand));
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!draft) return;
@@ -148,8 +152,12 @@ export function ProductsAdmin() {
       {products.isLoading ? <p className="mt-6 text-sm text-muted-foreground">Loading perfumes…</p> : null}
       {products.error ? <p className="mt-6 text-sm text-destructive">Could not load perfumes.</p> : null}
 
+      <div className="mt-4">
+        <SearchBar value={search.term} onChange={search.setTerm} placeholder="Search perfumes..." />
+      </div>
+      {products.data && search.query && shown.length === 0 ? <NoResults query={search.query} /> : null}
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {products.data?.map((p) => (
+        {shown.map((p) => (
           <li key={p.id} className="grid min-w-0 content-start gap-2 border border-border bg-card p-4">
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3">
               <div className="relative size-14 shrink-0 border border-border bg-secondary">

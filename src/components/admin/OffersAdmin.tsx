@@ -8,6 +8,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { imageLinkProblem } from "@/lib/image-rules";
 import { uploadImage } from "@/lib/media";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
+import { matches, NoResults, SearchBar, useSearch } from "./search";
 
 type OfferRow = Tables<"offers"> & { offer_products: { product_id: string }[] };
 
@@ -65,6 +66,15 @@ export function OffersAdmin() {
       data?.sort((x, y) => (x.poster_order ?? 0) - (y.poster_order ?? 0));
       if (e) throw e;
       return data as OfferRow[];
+    },
+  });
+  const search = useSearch();
+  const perfumes = useQuery({
+    queryKey: ["admin", "product-names"],
+    queryFn: async () => {
+      const { data, error: e } = await supabase.from("products").select("id, name, slug");
+      if (e) throw e;
+      return data;
     },
   });
   const refresh = async () => {
@@ -142,6 +152,12 @@ export function OffersAdmin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Related perfumes: the ones linked to the offer, or the one its poster opens.
+  const shown = (offers.data ?? []).filter((o) => {
+    const related = (perfumes.data ?? []).filter((p) => o.offer_products.some((x) => x.product_id === p.id) || o.link_url?.endsWith(`/product/${p.slug}`));
+    return matches(search.query, o.title, ...related.map((p) => p.name));
+  });
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!draft) return;
@@ -173,8 +189,12 @@ export function OffersAdmin() {
       {offers.error ? <p className="mt-6 text-sm text-destructive">Could not load offers.</p> : null}
       {offers.data?.length === 0 ? <p className="mt-6 border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No offers yet. Create your first one.</p> : null}
 
+      <div className="mt-4">
+        <SearchBar value={search.term} onChange={search.setTerm} placeholder="Search offers..." />
+      </div>
+      {offers.data && search.query && shown.length === 0 ? <NoResults query={search.query} /> : null}
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {offers.data?.map((o) => {
+        {shown.map((o) => {
           const status = offerStatus(o, now);
           return (
             <li key={o.id} data-testid="admin-offer" className="grid min-w-0 content-start gap-3 border border-border bg-card p-4">

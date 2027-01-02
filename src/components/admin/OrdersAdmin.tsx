@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatTaka } from "@/lib/pricing";
 import { parseSocialUrl, SOCIAL_URL_MAX } from "@/lib/social";
 import { Labeled, num, Pick } from "./ui";
+import { matches, NoResults, SearchBar, useSearch } from "./search";
 
 const STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"].map((s) => ({ value: s, label: s[0]?.toUpperCase() + s.slice(1) }));
 
@@ -26,6 +27,22 @@ export function OrdersAdmin() {
       return data;
     },
   });
+  // The list shows the latest 100. A search looks through every order, loaded once in batches.
+  const search = useSearch();
+  const everyOrder = useQuery({
+    queryKey: ["admin", "orders", "all"],
+    enabled: search.query !== "",
+    staleTime: 60_000,
+    queryFn: async () => {
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false }).order("id").range(from, from + 999);
+        if (error) throw error;
+        all.push(...data);
+        if (data.length < 1000) return all;
+      }
+    },
+  });
   const setStatus = useMutation({
     mutationFn: async (v: { id: string; status: string }) => {
       const { error } = await supabase.from("orders").update({ status: v.status }).eq("id", v.id);
@@ -39,11 +56,32 @@ export function OrdersAdmin() {
   if (orders.error) return <p className="text-sm text-destructive">Could not load orders.</p>;
   if (!orders.data || orders.data.length === 0) return <p className="border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No orders yet.</p>;
 
+  // Phone numbers match however they were typed: spaces, dashes or +880.
+  const digits = /^[+\d\s()-]{5,}$/.test(search.query) ? search.query.replace(/\D/g, "").replace(/^(00)?880/, "0") : "";
+  const found = (everyOrder.data ?? orders.data).filter((o) => {
+    const items = Array.isArray(o.items) ? (o.items as OrderItem[]) : [];
+    if (digits && o.phone.replace(/\D/g, "").replace(/^(00)?880/, "0").includes(digits)) return true;
+    return matches(search.query, o.order_number, o.id, o.customer_name, o.phone, ...items.map((i) => i.name));
+  });
+  const shown = search.query ? found.slice(0, 100) : orders.data;
+
   return (
     <div>
-      <p className="text-sm text-muted-foreground">Showing the latest {orders.data.length} orders.</p>
+      <div className="mb-3">
+        <SearchBar value={search.term} onChange={search.setTerm} placeholder="Search orders by ID, name, phone or perfume..." />
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {!search.query
+          ? `Showing the latest ${orders.data.length} orders.`
+          : everyOrder.isFetching && !everyOrder.data
+            ? "Searching all orders…"
+            : everyOrder.error
+              ? "Could not search older orders. Showing matches from the latest 100."
+              : `${found.length} matching order${found.length === 1 ? "" : "s"}${found.length > 100 ? ", showing the latest 100" : ""}.`}
+      </p>
+      {search.query && shown.length === 0 && !everyOrder.isFetching ? <NoResults query={search.query} /> : null}
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
-        {orders.data.map((o) => {
+        {shown.map((o) => {
           const items = Array.isArray(o.items) ? (o.items as OrderItem[]) : [];
           return (
             <li key={o.id} className="grid min-w-0 content-start gap-3 border border-border bg-card p-4">

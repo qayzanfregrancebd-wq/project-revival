@@ -9,6 +9,7 @@ import { imageLinkProblem } from "@/lib/image-rules";
 import { uploadImage } from "@/lib/media";
 import type { PerfumePoster, PerfumeSettings } from "@/lib/perfume-section";
 import { DeleteButton, Labeled } from "./ui";
+import { matches, NoResults, SearchBar, useSearch } from "./search";
 
 const db = supabase as unknown as SupabaseClient;
 const KEY = ["admin", "perfume-posters"];
@@ -44,6 +45,21 @@ export function PerfumeAdmin() {
   const posters = usePosters();
   const [adding, setAdding] = useState(false);
   const [dragged, setDragged] = useState<string | null>(null);
+  const search = useSearch();
+  const perfumes = useQuery({
+    queryKey: ["admin", "product-names"],
+    queryFn: async () => {
+      const { data, error } = await db.from("products").select("id, name, slug");
+      if (error) throw error;
+      return data as { id: string; name: string; slug: string }[];
+    },
+  });
+  // A poster matches on its own name, its link, or the perfume that link opens.
+  const visible = (p: PerfumePoster) => {
+    const link = p.link_url ?? "";
+    const linked = (perfumes.data ?? []).filter((x) => link.split("?")[0]?.endsWith(`/product/${x.slug}`));
+    return matches(search.query, p.name, link, ...linked.map((x) => x.name));
+  };
   const refresh = async () => {
     await client.invalidateQueries({ queryKey: KEY });
     await client.invalidateQueries({ queryKey: ["perfume-section"] });
@@ -72,11 +88,14 @@ export function PerfumeAdmin() {
       {posters.isError ? problem : null}
       {posters.data?.length === 0 && !adding ? <p className="text-sm text-muted-foreground">No posters yet.</p> : null}
       {adding ? <PosterForm position={posters.data?.length ?? 0} onSaved={refresh} onClose={() => setAdding(false)} /> : null}
+      <SearchBar value={search.term} onChange={search.setTerm} placeholder="Search perfume section..." />
+      {search.query && posters.data && !posters.data.some(visible) ? <NoResults query={search.query} /> : null}
       {posters.data?.map((p, i) => (
-        <div key={p.id} draggable onDragStart={() => setDragged(p.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => dragged && void place(dragged, i)}>
+        // Hidden rather than removed, so unsaved edits survive a search.
+        <div key={p.id} hidden={!visible(p)} draggable={!search.query} onDragStart={() => setDragged(p.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => dragged && void place(dragged, i)}>
           <div className="flex gap-2 pb-1">
-            <button type="button" className="btn-ghost" aria-label={`Move ${p.name} up`} disabled={i === 0} onClick={() => void place(p.id, i - 1)}>↑</button>
-            <button type="button" className="btn-ghost" aria-label={`Move ${p.name} down`} disabled={i === (posters.data?.length ?? 0) - 1} onClick={() => void place(p.id, i + 1)}>↓</button>
+            <button type="button" className="btn-ghost" aria-label={`Move ${p.name} up`} disabled={i === 0 || search.query !== ""} onClick={() => void place(p.id, i - 1)}>↑</button>
+            <button type="button" className="btn-ghost" aria-label={`Move ${p.name} down`} disabled={i === (posters.data?.length ?? 0) - 1 || search.query !== ""} onClick={() => void place(p.id, i + 1)}>↓</button>
           </div>
           <PosterForm poster={p} position={p.position} onSaved={refresh} />
         </div>

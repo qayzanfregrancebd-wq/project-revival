@@ -13,6 +13,7 @@ import {
 } from "@/lib/inventory";
 import { sizeLabel } from "@/lib/pricing";
 import { Labeled, Modal } from "./ui";
+import { matches, NoResults, SearchBar, useSearch } from "./search";
 
 const TYPES: Record<string, string> = {
   initial: "Initial stock",
@@ -23,6 +24,13 @@ const TYPES: Record<string, string> = {
   cancel_restore: "Order restored",
 };
 const whole = (v: string) => (/^\d+$/.test(v.trim()) ? Number(v) : null);
+
+const STATUS = [
+  ["all", "All"],
+  ["in", "In stock"],
+  ["some", "Some sizes out"],
+  ["out", "Out of stock"],
+] as const;
 
 export function InventoryAdmin() {
   const [open, setOpen] = useState<string | null>(null);
@@ -40,6 +48,16 @@ export function InventoryAdmin() {
       return (data as { id: string; product_id: string; size_ml: number; multiplier?: number }[]).sort((a, b) => a.size_ml - b.size_ml || (a.multiplier ?? 1) - (b.multiplier ?? 1));
     },
   });
+  const search = useSearch();
+  const [status, setStatus] = useState("all");
+  const brands = useQuery({
+    queryKey: ["admin", "inventory-brands"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("products").select("id, brand");
+      if (error) throw error;
+      return new Map(data.map((p) => [p.id, p.brand]));
+    },
+  });
   const current = rows.data?.find((r) => r.product_id === open) ?? null;
 
   if (rows.isLoading || options.isLoading) return <p className="text-sm text-muted-foreground">Loading inventory…</p>;
@@ -51,13 +69,34 @@ export function InventoryAdmin() {
       </p>
     );
 
+  const statusOf = (r: InventoryRow) => {
+    const sellable = r.physical_ml - r.reserve_ml - r.waiting_ml;
+    const mls = (options.data ?? []).filter((s) => s.product_id === r.product_id).map((s) => s.size_ml);
+    const fits = mls.filter((ml) => ml <= sellable).length;
+    return fits === 0 ? "out" : fits < mls.length ? "some" : "in";
+  };
+  const shown = (rows.data ?? []).filter(
+    (r) => (status === "all" || statusOf(r) === status) && matches(search.query, r.name, brands.data?.get(r.product_id), STATUS.find(([v]) => v === statusOf(r))?.[1]),
+  );
+
   return (
     <div>
       <p className="text-sm text-muted-foreground">
         One stock per perfume, shared by every decant size. A pending order holds its ml, which is deducted when you confirm.
       </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <SearchBar value={search.term} onChange={search.setTerm} placeholder="Search inventory..." />
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Stock status">
+          {STATUS.map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={status === value} className={`min-h-11 border px-3 text-xs ${status === value ? "border-copper text-copper" : "border-border text-muted-foreground"}`} onClick={() => setStatus(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {shown.length === 0 && (search.query || status !== "all") ? <NoResults query={search.query || STATUS.find(([v]) => v === status)![1]} /> : null}
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.data?.map((r) => {
+        {shown.map((r) => {
           const sellable = Math.max(r.physical_ml - r.reserve_ml - r.waiting_ml, 0);
           const sizes = (options.data ?? []).filter((s) => s.product_id === r.product_id).map((s) => ({ id: s.id, label: sizeLabel(s.size_ml, s.multiplier), ok: s.size_ml <= sellable }));
           const available = sizes.filter((s) => s.ok);

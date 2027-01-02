@@ -8,12 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 import type { ProductDiscount } from "@/lib/discounts";
 import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { num } from "./ui";
+import { matches, NoResults, SearchBar, useSearch } from "./search";
 
 const KEY = ["admin", "discounts"];
 // The generated database types do not include the discount table.
 const discounts = () => (supabase as unknown as SupabaseClient).from("product_discounts");
 
 export interface Row {
+  brand?: string;
   id: string;
   name: string;
   sizes: { id: string; ml: number; multiplier: number; price: number }[];
@@ -27,7 +29,7 @@ export function DiscountAdmin() {
       const [p, d] = await Promise.all([
         supabase
           .from("products")
-          .select("id, name, product_sizes(*)")
+          .select("id, name, brand, product_sizes(*)")
           .order("created_at"),
         discounts().select("*"),
       ]);
@@ -37,6 +39,7 @@ export function DiscountAdmin() {
       return p.data.map((r) => ({
         id: r.id,
         name: r.name,
+        brand: r.brand,
         sizes: r.product_sizes
           .map((s) => ({ id: s.id, ml: s.size_ml, multiplier: (s as { multiplier?: number }).multiplier ?? 1, price: s.price }))
           .sort((a, b) => a.ml - b.ml || a.multiplier - b.multiplier),
@@ -45,6 +48,8 @@ export function DiscountAdmin() {
     },
     refetchOnWindowFocus: false,
   });
+  const search = useSearch();
+  const visible = (r: Row) => matches(search.query, r.name, r.brand);
 
   return (
     <div className="grid max-w-4xl gap-4">
@@ -56,8 +61,13 @@ export function DiscountAdmin() {
           been run.
         </p>
       ) : null}
+      <SearchBar value={search.term} onChange={search.setTerm} placeholder="Search products by perfume or brand..." />
+      {search.query && rows.data && !rows.data.some(visible) ? <NoResults query={search.query} /> : null}
       {rows.data?.map((r) => (
-        <DiscountCard key={r.id} row={r} />
+        // Hidden rather than removed, so typed prices survive a search.
+        <div key={r.id} hidden={!visible(r)}>
+          <DiscountCard row={r} />
+        </div>
       ))}
     </div>
   );
@@ -132,7 +142,10 @@ export function DiscountCard({ row }: { row: Row }) {
   return (
     <article className="grid gap-3 border border-border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-xl text-cream">{row.name}</h3>
+        <div>
+          <h3 className="text-xl text-cream">{row.name}</h3>
+          {row.brand ? <p className="text-xs text-muted-foreground">{row.brand}</p> : null}
+        </div>
         <label className="flex min-h-11 items-center gap-3 text-sm text-cream">
           <Switch
             aria-label={`Discount for ${row.name}`}
