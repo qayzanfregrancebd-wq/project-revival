@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { meta } from "@/components/site/PageHeader";
 import { ProductPic } from "@/components/site/Pic";
+import { GenderTag } from "@/components/site/GenderTag";
 import { DiscountBadge, PriceTag } from "@/components/site/ProductCard";
 import { orderItemText, useSiteOrigin, whatsappLink } from "@/components/site/whatsapp";
 import { useCart } from "@/hooks/use-cart";
@@ -131,6 +132,7 @@ function ProductPage() {
           </nav>
           <h1 className="mt-3 text-[clamp(2.4rem,1.6rem+3vw,4.5rem)] text-cream">{product.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{product.notes}</p>
+          <GenderTag gender={product.gender} className="mt-3" />
 
           {size ? (
             <>

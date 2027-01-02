@@ -4,6 +4,7 @@ import { EmptyState, meta, PageHeader, ProductGrid } from "@/components/site/Pag
 import { ProductCard } from "@/components/site/ProductCard";
 import { useStore } from "@/hooks/use-store";
 import { brandsOf, hasBrand } from "@/lib/brands";
+import { GENDER_LABEL, GENDERS, genderOf, matchesGender, type Gender } from "@/lib/gender";
 
 const CATEGORIES = [
   { id: "designer", label: "Designer & Niche" },
@@ -16,6 +17,7 @@ interface ShopSearch {
   scent?: string;
   q?: string;
   brand?: string;
+  gender?: Gender;
 }
 
 export const Route = createFileRoute("/shop")({
@@ -29,6 +31,8 @@ export const Route = createFileRoute("/shop")({
     if (typeof q === "string" && q) out.q = q.slice(0, 60);
     const brand = s["brand"];
     if (typeof brand === "string" && brand) out.brand = brand.slice(0, 80);
+    const gender = genderOf(s["gender"]);
+    if (gender) out.gender = gender;
     return out;
   },
   head: () => ({ meta: meta("Shop Perfumes | Qayzan Fragrance", "Browse designer, niche and Middle Eastern perfumes at Qayzan Fragrance. Cash on Delivery across Bangladesh.") }),
@@ -48,6 +52,7 @@ function ShopPage() {
   const list = products.filter(
     (p) =>
       (!search.brand || hasBrand(p, search.brand)) &&
+      matchesGender(p.gender, search.gender) &&
       (!search.category || p.category === search.category) &&
       (!search.scent || p.scentFamily.toLowerCase() === search.scent.toLowerCase()) &&
       (!q || `${p.name} ${brandsOf(p).join(" ")} ${p.notes}`.toLowerCase().includes(q)),
@@ -83,6 +88,16 @@ function ShopPage() {
               {SCENTS.map((s) => (
                 <Link key={s} to="/shop" search={{ ...search, scent: s }} className={chip(search.scent?.toLowerCase() === s.toLowerCase())}>
                   {s}
+                </Link>
+              ))}
+            </div>
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Gender">
+              <Link to="/shop" search={without("gender")} className={chip(!search.gender)}>
+                Any gender
+              </Link>
+              {GENDERS.map((g) => (
+                <Link key={g} to="/shop" search={{ ...search, gender: g }} className={chip(search.gender === g)}>
+                  {GENDER_LABEL[g]}
                 </Link>
               ))}
             </div>
