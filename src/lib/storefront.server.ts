@@ -23,9 +23,12 @@ export function publicClient(): Db {
   });
 }
 
+/** The generated types do not list this column yet; rows saved before it existed count once. */
+const multiplierOf = (row: object): number => (row as { multiplier?: number }).multiplier ?? 1;
+
 export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers: Offer[]; settings: Settings }> {
   const [p, o, s, ml, d] = await Promise.all([
-    db.from("products").select("*, product_sizes(id, size_ml, price, stock), product_images(url, position, is_primary)").eq("is_active", true).order("created_at").order("id"),
+    db.from("products").select("*, product_sizes(*), product_images(url, position, is_primary)").eq("is_active", true).order("created_at").order("id"),
     db.from("offers").select("*, offer_products(product_id)").eq("is_active", true).order("created_at").order("id"),
     db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
     sellableStock(db),
@@ -55,8 +58,8 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       images: [...r.product_images].sort((x, y) => Number(y.is_primary) - Number(x.is_primary) || x.position - y.position).map((x) => x.url),
       isFeatured: r.is_featured,
       sizes: r.product_sizes
-        .map((z) => ({ id: z.id, ml: z.size_ml, price: z.price, stock: Math.floor(sellableMl / z.size_ml), salePrice: discountedPrice(discountOf.get(r.id), z.id, z.price) }))
-        .sort((x, y) => x.ml - y.ml),
+        .map((z) => ({ id: z.id, ml: z.size_ml, multiplier: multiplierOf(z), price: z.price, stock: Math.floor(sellableMl / (z.size_ml * multiplierOf(z))), salePrice: discountedPrice(discountOf.get(r.id), z.id, z.price) }))
+        .sort((x, y) => x.ml - y.ml || x.multiplier - y.multiplier),
       };
     }),
     offers: o.data.map((r) => ({

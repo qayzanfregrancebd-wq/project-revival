@@ -1,3 +1,4 @@
+import { sizeLabel } from "@/lib/pricing";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState, meta, PageHeader, ProductGrid } from "@/components/site/PageHeader";
 import { ProductCard } from "@/components/site/ProductCard";
@@ -11,17 +12,18 @@ export const Route = createFileRoute("/decants")({
 function DecantsPage() {
   const { products } = useStore();
   const list = products.filter((p) => p.sizes.length > 0);
-  const sizes = [...new Set(list.flatMap((p) => p.sizes.map((s) => s.ml)))].sort((a, b) => a - b);
-  const inStock = (ml: number) => list.some((p) => p.sizes.some((s) => s.ml === ml && s.stock > 0));
+  const options = list.flatMap((p) => p.sizes);
+  const sizes = [...new Map([...options].sort((a, b) => a.ml - b.ml || (a.multiplier ?? 1) - (b.multiplier ?? 1)).map((s) => [sizeLabel(s.ml, s.multiplier), s])).keys()];
+  const inStock = (label: string) => options.some((s) => sizeLabel(s.ml, s.multiplier) === label && s.stock > 0);
   return (
     <>
       <PageHeader eyebrow="Try before you commit" title="Decants">
         <p>The same perfume, poured into a smaller bottle. Pick a perfume, then choose your size.</p>
         {sizes.length > 0 ? (
           <ul className="mt-5 flex flex-wrap justify-center gap-2" aria-label="Available sizes">
-            {sizes.map((ml) => (
-              <li key={ml} className={`border px-3 py-1.5 text-xs tracking-[0.16em] ${inStock(ml) ? "border-copper/50 text-copper" : "border-border text-muted-foreground"}`}>
-                {ml}ml{inStock(ml) ? "" : " · Out of stock"}
+            {sizes.map((label) => (
+              <li key={label} className={`border px-3 py-1.5 text-xs tracking-[0.16em] ${inStock(label) ? "border-copper/50 text-copper" : "border-border text-muted-foreground"}`}>
+                {label}{inStock(label) ? "" : " · Out of stock"}
               </li>
             ))}
           </ul>

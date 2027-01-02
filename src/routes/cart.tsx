@@ -5,7 +5,7 @@ import { EmptyState, PageHeader } from "@/components/site/PageHeader";
 import { ProductPic } from "@/components/site/Pic";
 import { useCart } from "@/hooks/use-cart";
 import { useCartTotals } from "@/hooks/use-cart-totals";
-import { bagMl, formatTaka } from "@/lib/pricing";
+import { bagMl, formatTaka, sizeLabel } from "@/lib/pricing";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Bag | Qayzan Fragrance" }, { name: "description", content: "Review the perfumes in your bag." }, { name: "robots", content: "noindex" }] }),
@@ -42,7 +42,7 @@ function CartPage() {
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                       <div className="min-w-0">
                         <h2 className="truncate font-display text-2xl text-cream">{l.product.name}</h2>
-                        <p className="text-xs text-muted-foreground">{l.size.ml}ml decant</p>
+                        <p className="text-xs text-muted-foreground">{sizeLabel(l.size.ml, l.size.multiplier)} decant</p>
                         {l.offerTitle ? <p className="mt-1 text-xs text-copper">{l.offerTitle}</p> : null}
                       </div>
                       <button type="button" aria-label={`Remove ${l.product.name}`} onClick={() => remove(l.key)} className="-mr-2 -mt-2 grid size-11 place-items-center text-muted-foreground hover:text-copper">

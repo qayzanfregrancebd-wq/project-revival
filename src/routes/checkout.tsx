@@ -10,7 +10,7 @@ import { useCart } from "@/hooks/use-cart";
 import { useCartTotals } from "@/hooks/use-cart-totals";
 import { useStore } from "@/hooks/use-store";
 import { orderSchema } from "@/lib/order-schema";
-import { formatTaka, type Area } from "@/lib/pricing";
+import { formatTaka, type Area, sizeLabel } from "@/lib/pricing";
 import { placeOrder } from "@/lib/storefront.functions";
 
 export const Route = createFileRoute("/checkout")({
@@ -38,7 +38,7 @@ function CheckoutPage() {
   const [placed, setPlaced] = useState<Placed | null>(null);
   const submitOrder = useServerFn(placeOrder);
 
-  const itemsText = totals.lines.map((l) => orderItemText({ name: l.product.name, slug: l.product.slug, ml: l.size.ml, qty: l.qty, unitPrice: l.unitPrice }, origin)).join("\n");
+  const itemsText = totals.lines.map((l) => orderItemText({ name: l.product.name, slug: l.product.slug, ml: l.size.ml, multiplier: l.size.multiplier, qty: l.qty, unitPrice: l.unitPrice }, origin)).join("\n");
 
   const mutation = useMutation({
     mutationFn: submitOrder,
@@ -168,7 +168,7 @@ function CheckoutPage() {
                 {totals.lines.map((l) => (
                   <li key={l.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
                     <span className="min-w-0 truncate text-cream">
-                      {l.product.name} <span className="text-muted-foreground">· {l.size.ml}ml × {l.qty}</span>
+                      {l.product.name} <span className="text-muted-foreground">· {sizeLabel(l.size.ml, l.size.multiplier)} · Qty {l.qty}</span>
                     </span>
                     <span className="price text-cream">{formatTaka(l.lineTotal)}</span>
                   </li>

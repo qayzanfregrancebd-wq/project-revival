@@ -1,6 +1,6 @@
 import type { WebsiteContent } from "./website-content";
 import { createServerFn } from "@tanstack/react-start";
-import { computeCart, shortage } from "./pricing";
+import { computeCart, shortage, sizeLabel, unitMl } from "./pricing";
 import { emailSchema, orderSchema } from "./order-schema";
 import { loadCatalog, publicClient } from "./storefront.server";
 
@@ -51,8 +51,9 @@ export const placeOrder = createServerFn({ method: "POST" })
       items: totals.lines.map((l) => ({
         product_id: l.product.id,
         name: l.product.name,
-        size: `${l.size.ml}ml decant`,
-        size_ml: l.size.ml,
+        size: `${sizeLabel(l.size.ml, l.size.multiplier)} decant`,
+        // Total millilitres per item: what the database holds and deducts.
+        size_ml: unitMl(l.size),
         qty: l.qty,
         original_price: l.originalPrice,
         unit_price: l.unitPrice,

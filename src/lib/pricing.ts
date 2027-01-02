@@ -7,12 +7,19 @@ export type Area = "inside" | "outside";
 export interface ProductSize {
   id: string;
   ml: number;
+  /** How many vials of `ml` this option holds. Missing means 1. */
+  multiplier?: number | undefined;
   price: number;
   /** How many of this size the shared stock can fill. */
   stock: number;
   /** The perfume's own discounted price for this size, when its discount is on. */
   salePrice?: number | undefined;
 }
+
+/** "6 ml", or "6 ml × 3" for a multiple. */
+export const sizeLabel = (ml: number, multiplier = 1): string => (multiplier > 1 ? `${ml} ml × ${multiplier}` : `${ml} ml`);
+/** Millilitres one of this option takes from the perfume's stock. */
+export const unitMl = (s: { ml: number; multiplier?: number | undefined }): number => s.ml * (s.multiplier ?? 1);
 
 export interface Product {
   id: string;
@@ -159,12 +166,12 @@ export const cheapestSize = (p: Product): ProductSize | null =>
 
 /** Total ml of one perfume in the bag, across all sizes. */
 export const bagMl = (items: CartItem[], p: Product): number =>
-  items.reduce((sum, i) => (i.productId === p.id ? sum + (p.sizes.find((s) => s.id === i.sizeId)?.ml ?? 0) * i.qty : sum), 0);
+  items.reduce((sum, i) => (i.productId === p.id ? sum + (p.sizes.find((s) => s.id === i.sizeId)?.ml ?? 0) * (p.sizes.find((s) => s.id === i.sizeId)?.multiplier ?? 1) * i.qty : sum), 0);
 
 /** The first perfume whose bag lines together need more than is available. */
 export function shortage(lines: CartLine[]): { product: Product; neededMl: number } | null {
   const need = new Map<string, number>();
-  for (const l of lines) need.set(l.product.id, (need.get(l.product.id) ?? 0) + l.size.ml * l.qty);
+  for (const l of lines) need.set(l.product.id, (need.get(l.product.id) ?? 0) + unitMl(l.size) * l.qty);
   const hit = lines.find((l) => (need.get(l.product.id) ?? 0) > l.product.sellableMl);
   return hit ? { product: hit.product, neededMl: need.get(hit.product.id) ?? 0 } : null;
 }

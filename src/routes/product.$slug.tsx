@@ -8,7 +8,7 @@ import { DiscountBadge, PriceTag } from "@/components/site/ProductCard";
 import { orderItemText, useSiteOrigin, whatsappLink } from "@/components/site/whatsapp";
 import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
-import { bagMl, discountLabel, formatTaka, MAX_QTY } from "@/lib/pricing";
+import { bagMl, discountLabel, formatTaka, MAX_QTY, sizeLabel, unitMl } from "@/lib/pricing";
 import { getStorefront } from "@/lib/storefront.functions";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -76,10 +76,10 @@ function ProductPage() {
   const size = product.sizes.find((s) => s.id === choice && s.stock > 0) ?? product.sizes.find((s) => s.stock > 0) ?? product.sizes[0] ?? null;
   const sale = size ? saleOf(product, size) : null;
   const price = sale?.price ?? size?.price ?? 0;
-  const label = size ? `${product.name} ${size.ml}ml decant` : product.name;
+  const label = size ? `${product.name} ${sizeLabel(size.ml, size.multiplier)} decant` : product.name;
   const soldOut = !size || size.stock <= 0;
   // How many more of this size fit beside what is already in the bag.
-  const room = size ? Math.max(0, Math.floor((product.sellableMl - bagMl(items, product)) / size.ml)) : 0;
+  const room = size ? Math.max(0, Math.floor((product.sellableMl - bagMl(items, product)) / unitMl(size))) : 0;
   const count = Math.max(1, Math.min(qty, room));
   // Shows the main picture unless the visitor picked another one of this perfume.
   const picture = shown && product.images.includes(shown) ? shown : null;
@@ -91,7 +91,7 @@ function ProductPage() {
   const wa = whatsappLink(
     settings.whatsappNumber,
     size
-      ? `Hello Qayzan, I'd like to order:\n${orderItemText({ name: product.name, slug: product.slug, ml: size.ml, qty: count, unitPrice: price }, origin)}`
+      ? `Hello Qayzan, I'd like to order:\n${orderItemText({ name: product.name, slug: product.slug, ml: size.ml, multiplier: size.multiplier, qty: count, unitPrice: price }, origin)}`
       : `Hello Qayzan, when will ${product.name} decants be available?${origin ? `\n${origin}/product/${encodeURIComponent(product.slug)}` : ""}`,
   );
 
@@ -150,7 +150,7 @@ function ProductPage() {
                         } ${out ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
                       >
                         <input type="radio" name="size" value={s.id} checked={on && !out} disabled={out} onChange={() => setChoice(s.id)} className="sr-only" />
-                        <span className="text-sm font-normal text-cream">{s.ml}ml</span>
+                        <span className="text-sm font-normal text-cream">{sizeLabel(s.ml, s.multiplier)}</span>
                         <span className="price mt-0.5 text-xs text-muted-foreground">
                           {optSale !== null ? (
                             <>

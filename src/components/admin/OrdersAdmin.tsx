@@ -64,7 +64,7 @@ export function OrdersAdmin() {
               <ul className="text-sm text-cream/85">
                 {items.map((it, i) => (
                   <li key={i}>
-                    {it.name} · {it.size} × {it.qty} · {formatTaka((it.unit_price ?? 0) * (it.qty ?? 0))}
+                    {it.name} · {it.size} · Qty {it.qty} · {formatTaka((it.unit_price ?? 0) * (it.qty ?? 0))}
                   </li>
                 ))}
               </ul>

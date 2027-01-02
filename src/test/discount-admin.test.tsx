@@ -16,7 +16,7 @@ describe("discount card", () => {
           row={{
             id: "p",
             name: "Oud",
-            sizes: [{ id: "s", ml: 3, price: 250 }],
+            sizes: [{ id: "s", ml: 3, multiplier: 1, price: 250 }],
             discount: undefined,
           }}
         />
@@ -25,7 +25,7 @@ describe("discount card", () => {
     fireEvent.change(screen.getByLabelText("Discount percentage for Oud"), {
       target: { value: "10" },
     });
-    fireEvent.change(screen.getByLabelText("Discounted price 3ml Oud"), {
+    fireEvent.change(screen.getByLabelText("Discounted price 3 ml Oud"), {
       target: { value: "199" },
     });
     const toggle = screen.getByRole("switch");

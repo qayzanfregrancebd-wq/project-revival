@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import type { ProductDiscount } from "@/lib/discounts";
-import { formatTaka } from "@/lib/pricing";
+import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { num } from "./ui";
 
 const KEY = ["admin", "discounts"];
@@ -16,7 +16,7 @@ const discounts = () => (supabase as unknown as SupabaseClient).from("product_di
 export interface Row {
   id: string;
   name: string;
-  sizes: { id: string; ml: number; price: number }[];
+  sizes: { id: string; ml: number; multiplier: number; price: number }[];
   discount: ProductDiscount | undefined;
 }
 
@@ -27,7 +27,7 @@ export function DiscountAdmin() {
       const [p, d] = await Promise.all([
         supabase
           .from("products")
-          .select("id, name, product_sizes(id, size_ml, price)")
+          .select("id, name, product_sizes(*)")
           .order("created_at"),
         discounts().select("*"),
       ]);
@@ -38,8 +38,8 @@ export function DiscountAdmin() {
         id: r.id,
         name: r.name,
         sizes: r.product_sizes
-          .map((s) => ({ id: s.id, ml: s.size_ml, price: s.price }))
-          .sort((a, b) => a.ml - b.ml),
+          .map((s) => ({ id: s.id, ml: s.size_ml, multiplier: (s as { multiplier?: number }).multiplier ?? 1, price: s.price }))
+          .sort((a, b) => a.ml - b.ml || a.multiplier - b.multiplier),
         discount: byProduct.get(r.id),
       }));
     },
@@ -86,11 +86,11 @@ export function DiscountCard({ row }: { row: Row }) {
     const prices: Record<string, number> = {};
     for (const s of row.sizes) {
       const price = num(original[s.id] ?? "");
-      if (price <= 0) return void toast.error(`Enter an original price for ${s.ml}ml.`);
+      if (price <= 0) return void toast.error(`Enter an original price for ${sizeLabel(s.ml, s.multiplier)}.`);
       const typed = manual[s.id] ?? "";
       if (typed === "") continue;
       if (num(typed) <= 0 || num(typed) >= price)
-        return void toast.error(`The ${s.ml}ml discounted price must be below ${formatTaka(price)}.`);
+        return void toast.error(`The ${sizeLabel(s.ml, s.multiplier)} discounted price must be below ${formatTaka(price)}.`);
       prices[s.id] = num(typed);
     }
     if (on && pct === 0 && Object.keys(prices).length === 0)
@@ -164,13 +164,13 @@ export function DiscountCard({ row }: { row: Row }) {
           key={s.id}
           className="grid grid-cols-[3rem_1fr_1fr] items-end gap-2 text-sm text-muted-foreground"
         >
-          <span className="pb-3">{s.ml}ml</span>
+          <span className="pb-3">{sizeLabel(s.ml, s.multiplier)}</span>
           <label className="grid gap-1">
             Original ৳
             <input
               className="field min-w-0"
               inputMode="numeric"
-              aria-label={`Original price ${s.ml}ml ${row.name}`}
+              aria-label={`Original price ${sizeLabel(s.ml, s.multiplier)} ${row.name}`}
               value={original[s.id] ?? ""}
               onChange={(e) => setOriginal((o) => ({ ...o, [s.id]: e.target.value }))}
             />
@@ -180,7 +180,7 @@ export function DiscountCard({ row }: { row: Row }) {
             <input
               className="field min-w-0"
               inputMode="numeric"
-              aria-label={`Discounted price ${s.ml}ml ${row.name}`}
+              aria-label={`Discounted price ${sizeLabel(s.ml, s.multiplier)} ${row.name}`}
               placeholder={pct ? `${auto(s.id)} (auto)` : "auto"}
               value={manual[s.id] ?? ""}
               onChange={(e) => setManual((m) => ({ ...m, [s.id]: e.target.value }))}

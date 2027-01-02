@@ -23,7 +23,7 @@ describe("WhatsApp click to chat", () => {
     const sent = url.searchParams.get("text")!;
     for (const part of [
       "Asad & Co #1",
-      "6ml",
+      "6 ml",
       "Quantity: 2",
       "৳ 450",
       "৳ 900",

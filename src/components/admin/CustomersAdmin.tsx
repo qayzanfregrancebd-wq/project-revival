@@ -183,7 +183,7 @@ function Profile({ customer: c, onClose }: { customer: Customer; onClose: () => 
               <p className="flex justify-between gap-3"><span className="font-display text-xl text-copper">{o.order_number}</span><span className="text-cream">{formatTaka(o.total)}</span></p>
               <p className="text-xs capitalize text-muted-foreground">{day(o.created_at)} · {o.status}</p>
               <ul className="mt-1 text-cream/85">
-                {(Array.isArray(o.items) ? o.items : []).map((it, i) => <li key={i}>{it.name} · {it.size} × {it.qty} · {formatTaka((it.unit_price ?? 0) * (it.qty ?? 0))}</li>)}
+                {(Array.isArray(o.items) ? o.items : []).map((it, i) => <li key={i}>{it.name} · {it.size} · Qty {it.qty} · {formatTaka((it.unit_price ?? 0) * (it.qty ?? 0))}</li>)}
               </ul>
             </li>
           ))}

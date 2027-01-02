@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { formatTaka } from "@/lib/pricing";
+import { formatTaka, sizeLabel } from "@/lib/pricing";
 
 /** Digits only, with the country code, as wa.me expects. Local Bangladeshi mobiles (01XXXXXXXXX) get 880. */
 export function whatsappNumber(saved: string): string {
@@ -18,6 +18,7 @@ export interface OrderItemDetails {
   name: string;
   slug: string;
   ml: number;
+  multiplier?: number | undefined;
   qty: number;
   unitPrice: number;
 }
@@ -26,7 +27,7 @@ export interface OrderItemDetails {
 export function orderItemText(item: OrderItemDetails, origin: string): string {
   return [
     `• ${item.name}`,
-    `  Size: ${item.ml}ml decant`,
+    `  Size: ${sizeLabel(item.ml, item.multiplier)} decant`,
     `  Quantity: ${item.qty}`,
     `  Price: ${formatTaka(item.unitPrice)} each (${formatTaka(item.unitPrice * item.qty)})`,
     ...(origin ? [`  ${origin}/product/${encodeURIComponent(item.slug)}`] : []),

@@ -11,6 +11,7 @@ import {
   setReserve,
   type InventoryRow,
 } from "@/lib/inventory";
+import { sizeLabel } from "@/lib/pricing";
 import { Labeled, Modal } from "./ui";
 
 const TYPES: Record<string, string> = {
@@ -30,9 +31,19 @@ export function InventoryAdmin() {
     queryFn: () => adminInventory(supabase),
     refetchInterval: 15_000,
   });
+  const options = useQuery({
+    queryKey: ["admin", "inventory-sizes"],
+    refetchInterval: 15_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("product_sizes").select("*");
+      if (error) throw error;
+      return (data as { id: string; product_id: string; size_ml: number; multiplier?: number }[]).sort((a, b) => a.size_ml - b.size_ml || (a.multiplier ?? 1) - (b.multiplier ?? 1));
+    },
+  });
   const current = rows.data?.find((r) => r.product_id === open) ?? null;
 
-  if (rows.isLoading) return <p className="text-sm text-muted-foreground">Loading inventory…</p>;
+  if (rows.isLoading || options.isLoading) return <p className="text-sm text-muted-foreground">Loading inventory…</p>;
+  if (options.error) return <p role="alert" className="text-sm text-destructive">Could not load sizes.</p>;
   if (rows.error)
     return (
       <p role="alert" className="text-sm text-destructive">
@@ -48,11 +59,12 @@ export function InventoryAdmin() {
       <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {rows.data?.map((r) => {
           const sellable = Math.max(r.physical_ml - r.reserve_ml - r.waiting_ml, 0);
-          const available = r.sizes.filter((ml) => ml <= sellable);
+          const sizes = (options.data ?? []).filter((s) => s.product_id === r.product_id).map((s) => ({ id: s.id, label: sizeLabel(s.size_ml, s.multiplier), ok: s.size_ml * (s.multiplier ?? 1) <= sellable }));
+          const available = sizes.filter((s) => s.ok);
           const tone =
             available.length === 0
               ? "text-destructive"
-              : available.length < r.sizes.length
+              : available.length < sizes.length
                 ? "text-copper"
                 : "text-cream";
           return (
@@ -80,12 +92,9 @@ export function InventoryAdmin() {
                 </div>
               </dl>
               <ul className="flex flex-wrap gap-2 text-xs">
-                {r.sizes.map((ml) => (
-                  <li
-                    key={ml}
-                    className={`border px-2 py-1 ${ml <= sellable ? "border-copper/60 text-cream" : "border-destructive/60 text-destructive"}`}
-                  >
-                    {ml}ml: {ml <= sellable ? "Available" : "Out of stock"}
+                {sizes.map((z) => (
+                  <li key={z.id} className={`border px-2 py-1 ${z.ok ? "border-copper/60 text-cream" : "border-destructive/60 text-destructive"}`}>
+                    {z.label}: {z.ok ? "Available" : "Out of stock"}
                   </li>
                 ))}
               </ul>

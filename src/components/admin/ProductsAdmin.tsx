@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { formatTaka } from "@/lib/pricing";
+import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { ProductImagesField, type DraftImage } from "./ProductImagesField";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
 
@@ -20,6 +20,7 @@ const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-"
 interface SizeDraft {
   id: string | null;
   ml: string;
+  multiplier: string;
   price: string;
 }
 const blank = () => ({
@@ -36,7 +37,7 @@ const blank = () => ({
   legacy_url: "",
   is_featured: false,
   is_active: true,
-  sizes: DEFAULT_SIZES.map((ml): SizeDraft => ({ id: null, ml: String(ml), price: "" })),
+  sizes: DEFAULT_SIZES.map((ml): SizeDraft => ({ id: null, ml: String(ml), multiplier: "1", price: "" })),
 });
 type Draft = ReturnType<typeof blank>;
 
@@ -97,7 +98,7 @@ export function ProductsAdmin() {
         if (e) throw e;
       }
       for (const s of keep) {
-        const sizeRow = { product_id: id, size_ml: num(s.ml), price: num(s.price) };
+        const sizeRow = { product_id: id, size_ml: num(s.ml), multiplier: num(s.multiplier), price: num(s.price) };
         const { error: e } = s.id ? await supabase.from("product_sizes").update(sizeRow).eq("id", s.id) : await supabase.from("product_sizes").insert(sizeRow);
         if (e) throw e;
       }
@@ -128,6 +129,9 @@ export function ProductsAdmin() {
     if (draft.name.trim().length < 2) return setError("Enter the perfume name.");
     const hasSize = draft.sizes.some((s) => num(s.ml) > 0 && num(s.price) > 0);
     if (!hasSize) return setError("Add at least one decant size with a price.");
+    const priced = draft.sizes.filter((s) => num(s.price) > 0 && num(s.ml) > 0);
+    if (priced.some((s) => num(s.multiplier) < 1 || num(s.multiplier) > 100)) return setError("Multiplier must be a whole number from 1 to 100.");
+    if (new Set(priced.map((s) => `${num(s.ml)}x${num(s.multiplier)}`)).size < priced.length) return setError("Two rows have the same size and multiplier.");
     save.mutate(draft);
   };
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d));
@@ -159,7 +163,7 @@ export function ProductsAdmin() {
             </div>
             <p className="text-xs text-muted-foreground">
               {p.product_sizes.length > 0
-                ? [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => `${s.size_ml}ml ${formatTaka(s.price)}`).join(" · ")
+                ? [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => `${sizeLabel(s.size_ml, (s as { multiplier?: number }).multiplier)} ${formatTaka(s.price)}`).join(" · ")
                 : "No decant sizes"}
             </p>
             <div className="flex flex-wrap justify-end gap-2">
@@ -181,7 +185,7 @@ export function ProductsAdmin() {
                     legacy_url: p.product_images.length === 0 ? (p.image_url ?? "") : "",
                     is_featured: p.is_featured,
                     is_active: p.is_active,
-                    sizes: [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => ({ id: s.id, ml: String(s.size_ml), price: String(s.price) })),
+                    sizes: [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => ({ id: s.id, ml: String(s.size_ml), multiplier: String((s as { multiplier?: number }).multiplier ?? 1), price: String(s.price) })),
                   });
                 }}
               >
@@ -220,21 +224,23 @@ export function ProductsAdmin() {
             <fieldset>
               <legend className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Decant sizes</legend>
               <div className="mt-2 grid gap-2">
-                <div className="grid grid-cols-[1fr_1fr_2.75rem] gap-2 text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+                <div className="grid grid-cols-[1fr_1fr_1fr_2.75rem] gap-2 text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
                   <span>Size (ml)</span>
+                  <span>Multiplier (×)</span>
                   <span>Price (৳)</span>
                   <span />
                 </div>
                 {draft.sizes.map((s, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_1fr_2.75rem] gap-2">
-                    <input aria-label={`Size ${i + 1} in ml`} className="field px-2" inputMode="numeric" value={s.ml} onChange={(e) => setSize(i, "ml", e.target.value)} />
+                  <div key={i} className="grid grid-cols-[1fr_1fr_1fr_2.75rem] gap-2">
+                    <input aria-label={`Size ${i + 1} in ml`} className="field px-2" inputMode="numeric" value={s.ml} onChange={(e) => setSize(i, "ml", e.target.value.replace(/\D/g, ""))} />
+                    <input aria-label={`Multiplier for size ${i + 1}`} className="field px-2" inputMode="numeric" maxLength={3} value={s.multiplier} onChange={(e) => setSize(i, "multiplier", e.target.value.replace(/\D/g, ""))} />
                     <input aria-label={`Price for size ${i + 1}`} className="field px-2" inputMode="numeric" value={s.price} onChange={(e) => setSize(i, "price", e.target.value)} />
                     <button type="button" aria-label={`Remove size ${i + 1}`} className="grid size-11 place-items-center border border-border text-muted-foreground hover:text-copper" onClick={() => set("sizes", draft.sizes.filter((_, j) => j !== i))}>
                       ×
                     </button>
                   </div>
                 ))}
-                <button type="button" className="btn-ghost justify-self-start" onClick={() => set("sizes", [...draft.sizes, { id: null, ml: "", price: "" }])}>
+                <button type="button" className="btn-ghost justify-self-start" onClick={() => set("sizes", [...draft.sizes, { id: null, ml: "", multiplier: "1", price: "" }])}>
                   Add a size
                 </button>
               </div>

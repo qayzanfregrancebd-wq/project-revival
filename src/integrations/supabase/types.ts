@@ -272,6 +272,7 @@ export type Database = {
       product_sizes: {
         Row: {
           id: string
+          multiplier: number
           price: number
           product_id: string
           size_ml: number
@@ -280,6 +281,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: string
+          multiplier?: number
           price?: number
           product_id: string
           size_ml: number
@@ -287,6 +289,7 @@ export type Database = {
         }
         Update: {
           id?: string
+          multiplier?: number
           price?: number
           product_id?: string
           size_ml?: number
