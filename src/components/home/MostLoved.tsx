@@ -2,6 +2,7 @@ import { useContent, ContentLink } from "@/hooks/use-website-content";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Pic, ProductPic } from "@/components/site/Pic";
+import { GenderTag } from "@/components/site/GenderTag";
 import { DiscountBadge, PriceTag, useCardPrice } from "@/components/site/ProductCard";
 import { useSlider } from "@/hooks/use-slider";
 import { useStore } from "@/hooks/use-store";
@@ -33,6 +34,7 @@ function LovedCard({ product, active, onPick }: { product: Product; active: bool
         <div className={`mt-3 min-w-0 transition-[translate,opacity] duration-450 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${active ? "translate-y-0 opacity-100" : "translate-y-1 opacity-70"}`}>
           <h3 className="truncate text-[clamp(1.25rem,1rem+0.9vw,1.75rem)] text-cream">{product.name}</h3>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{product.notes}</p>
+          <GenderTag gender={product.gender} className="mt-1.5" />
           {size ? <PriceTag base={base} sale={sale?.price ?? null} isFrom className="mt-1.5 text-base" /> : <p className="mt-1.5 text-xs uppercase tracking-[0.16em] text-muted-foreground">Sizes coming soon</p>}
         </div>
         <div className="mt-2 overflow-hidden">
