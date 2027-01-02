@@ -307,6 +307,7 @@ export type Database = {
       }
       products: {
         Row: {
+          fragrance: Json
           brand: string
           brands: string[]
           category: string
@@ -326,6 +327,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          fragrance?: Json
           brand?: string
           brands?: string[]
           category?: string
@@ -344,6 +346,7 @@ export type Database = {
           stock?: number
         }
         Update: {
+          fragrance?: Json
           brand?: string
           brands?: string[]
           category?: string
