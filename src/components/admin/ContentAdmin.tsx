@@ -1,3 +1,4 @@
+import { PerfumeSettingsPanel } from "./PerfumeAdmin";
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -23,6 +24,7 @@ export function ContentAdmin() {
  const row=list.data?.find(r=>r.section===selected);
  return <div className="grid gap-5">
   <div><h2 className="font-display text-3xl text-cream">Website Content Management</h2><p className="mt-2 text-sm text-muted-foreground">Edit the homepage, header and footer. Save keeps a private draft; Publish makes that section visible to visitors. Existing words stay unchanged until you publish.</p></div>
+  <PerfumeSettingsPanel/>
   <Labeled label="Search website content"><input type="search" className="field" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a heading, picture or section"/></Labeled>
   <div className="flex flex-wrap gap-2" aria-label="Content sections">{filtered.map(s=><button key={s.id} type="button" aria-pressed={s.id===selected} className={`min-h-11 border px-3 text-sm ${s.id===selected?'border-copper text-copper':'border-border text-muted-foreground'}`} onClick={()=>setSelected(s.id)}>{s.page} · {s.label}</button>)}</div>
   {filtered.length===0?<p className="text-muted-foreground">No content matches your search.</p>:null}

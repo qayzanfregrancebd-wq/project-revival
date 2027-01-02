@@ -3,6 +3,7 @@ import { ContentAdmin } from "@/components/admin/ContentAdmin";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { InventoryAdmin } from "@/components/admin/InventoryAdmin";
 import { MediaLibrary } from "@/components/admin/MediaLibrary";
+import { PerfumeAdmin } from "@/components/admin/PerfumeAdmin";
 import { DiscountAdmin } from "@/components/admin/DiscountAdmin";
 import { OffersAdmin } from "@/components/admin/OffersAdmin";
 import { OrdersAdmin, SettingsAdmin } from "@/components/admin/OrdersAdmin";
@@ -60,6 +61,8 @@ function SectionPage() {
       return <OrdersAdmin />;
     case "offers":
       return <OffersAdmin />;
+    case "perfume-section":
+      return <PerfumeAdmin />;
     case "discounts":
       return <DiscountAdmin />;
     case "popup":
