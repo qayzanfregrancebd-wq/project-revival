@@ -1,132 +1,45 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { EmptyState, meta, PageHeader, ProductGrid } from "@/components/site/PageHeader";
+import { EmptyState, meta, PageHeader } from "@/components/site/PageHeader";
 import { OfferCard } from "@/components/site/OfferCard";
-import { ProductCard } from "@/components/site/ProductCard";
 import { useStore } from "@/hooks/use-store";
-import { cheapestSize, type OfferType, type Product } from "@/lib/pricing";
-
-interface DiscountedRow {
-  product: Product;
-  kind: OfferType;
-}
-
-const TABS: { id: OfferType | "all"; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "discount", label: "Discounts" },
-  { id: "combo", label: "Combo" },
-  { id: "decant", label: "Decant Deals" },
-  { id: "free_delivery", label: "Free Delivery" },
-];
-const isTab = (v: unknown): v is OfferType => v === "discount" || v === "combo" || v === "decant" || v === "free_delivery";
 
 export const Route = createFileRoute("/offers")({
-  validateSearch: (s: Record<string, unknown>): { type?: OfferType } => {
-    const type = s["type"];
-    return isTab(type) ? { type } : {};
-  },
-  head: () => ({ meta: meta("Offers | Qayzan Fragrance", "Current perfume offers at Qayzan Fragrance: discounts, combos, decant deals and free delivery.") }),
+  head: () => ({
+    meta: meta(
+      "Offers | Qayzan Fragrance",
+      "Current perfume offers at Qayzan Fragrance: discounts, combos, decant deals and free delivery.",
+    ),
+  }),
   component: OffersPage,
 });
 
+/** A gallery of the posters and nothing else: two across on phones and tablets, three on desktop. */
 function OffersPage() {
-  const { offers, products, saleOf } = useStore();
-  const { type } = Route.useSearch();
-  const tab = type ?? "all";
-  const shown = offers.filter((o) => tab === "all" || o.offerType === tab);
-
-  const posters = shown.filter((o) => o.posterUrl).sort((a, b) => (a.posterOrder ?? 0) - (b.posterOrder ?? 0));
-  const cards = shown.filter((o) => !o.posterUrl);
-
-  // Perfumes whose decants have a lower price right now.
-  const discounted = products.flatMap((p): DiscountedRow[] => {
-    const size = cheapestSize(p);
-    const sale = size ? saleOf(p, size) : null;
-    return sale ? [{ product: p, kind: sale.offer.offerType }] : [];
-  });
-  const shownProducts = discounted.filter((d) => tab === "all" || d.kind === tab);
+  const { offers } = useStore();
+  const posters = offers
+    .filter((o) => o.posterUrl)
+    .sort((a, b) => (a.posterOrder ?? 0) - (b.posterOrder ?? 0));
 
   return (
     <>
-      <PageHeader eyebrow="Limited time" title="Exclusive Offers">
-        <p>
-          {offers.length > 0
-            ? `${offers.length} ${offers.length === 1 ? "offer is" : "offers are"} running now. Discounts apply by themselves in your bag.`
-            : "New offers are announced here first."}
-        </p>
-      </PageHeader>
-
+      <PageHeader eyebrow="Limited time" title="Exclusive Offers" />
       <section className="wrap py-[clamp(2rem,4vw,4rem)]">
-        {offers.length === 0 ? (
+        {posters.length === 0 ? (
           <EmptyState title="No offers right now">
-            <p>We don't have a running offer at the moment. Check back soon, or explore the full collection.</p>
+            <p>
+              We don't have a running offer at the moment. Check back soon, or explore the full
+              collection.
+            </p>
             <Link to="/shop" className="btn mt-6">
               Shop perfumes
             </Link>
           </EmptyState>
         ) : (
-          <>
-            <div role="tablist" aria-label="Offer type" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
-              {TABS.map((t) => {
-                const on = tab === t.id;
-                return (
-                  <Link
-                    key={t.id}
-                    to="/offers"
-                    search={t.id === "all" ? {} : { type: t.id }}
-                    role="tab"
-                    aria-selected={on}
-                    resetScroll={false}
-                    className={`inline-flex min-h-11 shrink-0 items-center border px-4 text-xs uppercase tracking-[0.16em] transition-colors ${
-                      on ? "border-copper bg-copper text-background" : "border-border text-cream hover:border-copper hover:text-copper"
-                    }`}
-                  >
-                    {t.label}
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="mt-8">
-              {shown.length > 0 ? (
-                <>
-                  {posters.length > 0 ? (
-                    <div className="mx-auto mb-7 grid max-w-4xl gap-6">
-                      {posters.map((o, i) => (
-                        <OfferCard key={o.id} offer={o} index={i} />
-                      ))}
-                    </div>
-                  ) : null}
-                  <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-                    {cards.map((o, i) => (
-                      <OfferCard key={o.id} offer={o} index={i} />
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <EmptyState title="Nothing in this group">
-                  <p>There is no offer of this kind right now.</p>
-                  <Link to="/offers" resetScroll={false} className="btn mt-6">
-                    See all offers
-                  </Link>
-                </EmptyState>
-              )}
-            </div>
-
-            {shownProducts.length > 0 ? (
-              <div className="mt-[clamp(3rem,6vw,5rem)]">
-                <h2 className="text-center font-sans text-[clamp(0.95rem,0.8rem+0.9vw,1.5rem)] font-light uppercase tracking-[0.38em] text-copper" data-reveal>
-                  On offer now
-                </h2>
-                <div className="mt-6">
-                  <ProductGrid>
-                    {shownProducts.map((d, i) => (
-                      <ProductCard key={d.product.id} product={d.product} index={i} />
-                    ))}
-                  </ProductGrid>
-                </div>
-              </div>
-            ) : null}
-          </>
+          <div className="grid grid-cols-2 items-start gap-3 md:gap-5 lg:grid-cols-3 lg:gap-7">
+            {posters.map((o) => (
+              <OfferCard key={o.id} offer={o} />
+            ))}
+          </div>
         )}
       </section>
     </>
