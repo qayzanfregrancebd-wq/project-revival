@@ -474,6 +474,14 @@ html:not([data-fx]) .mask-reveal::before {
   animation: page-in 0.6s var(--ease-out);
 }
 
+/* A sticky strip can only stay while its parent is on screen. This makes the whole page, footer included, its parent. */
+main:has(> [data-sticky-strip]) {
+  display: contents;
+}
+main:has(> [data-sticky-strip]) > * {
+  animation: page-in 0.6s var(--ease-out);
+}
+
 /* Preloader: logo scales in, copper line fills, curtain slides up. Runs in CSS so it never waits for scripts. */
 .preloader {
   position: fixed;
@@ -603,6 +611,7 @@ html:not([data-fx]) .mask-reveal::before {
     display: none;
   }
   .page-enter,
+  main:has(> [data-sticky-strip]) > *,
   .smoke,
   .float-y,
   .glow-dot::after {
