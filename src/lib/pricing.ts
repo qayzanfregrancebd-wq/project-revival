@@ -34,6 +34,8 @@ export interface Product {
   gender?: import("./gender").Gender | null;
   notes: string;
   description: string;
+  /** Accords, notes, wear and performance, when the admin has filled them in. */
+  fragrance?: import("./fragrance").Fragrance | undefined;
   imageKey: string;
   imageUrl: string | null;
   /** Uploaded pictures, main one first. Empty when the perfume has none. */

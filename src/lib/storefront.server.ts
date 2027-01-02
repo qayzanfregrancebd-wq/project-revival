@@ -6,6 +6,7 @@ import type { DiscountType, Offer, OfferType, Product, Settings } from "./pricin
 import { safeSocialUrl } from "./social";
 import { brandsOf } from "./brands";
 import { genderOf } from "./gender";
+import { hasProfile, parseFragrance } from "./fragrance";
 
 export type Db = SupabaseClient<Database>;
 
@@ -27,6 +28,12 @@ export function publicClient(): Db {
 
 /** The generated types do not list this column yet; rows saved before it existed count once. */
 const multiplierOf = (row: object): number => (row as { multiplier?: number }).multiplier ?? 1;
+
+/** Only sent to the browser when there is something to show. */
+const fragranceOf = (row: object) => {
+  const profile = parseFragrance((row as { fragrance?: unknown }).fragrance);
+  return hasProfile(profile) ? profile : undefined;
+};
 
 export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers: Offer[]; settings: Settings }> {
   const [p, o, s, ml, d] = await Promise.all([
@@ -57,6 +64,7 @@ export async function loadCatalog(db: Db): Promise<{ products: Product[]; offers
       gender: genderOf((r as { gender?: unknown }).gender),
       notes: r.notes,
       description: r.description,
+      fragrance: fragranceOf(r),
       imageKey: r.image_key,
       imageUrl: r.image_url,
       images: [...r.product_images].sort((x, y) => Number(y.is_primary) - Number(x.is_primary) || x.position - y.position).map((x) => x.url),
