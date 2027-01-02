@@ -11,6 +11,7 @@ import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
 import { matches, NoResults, SearchBar, useSearch } from "./search";
 import { addBrand, allBrands, brandsOf } from "@/lib/brands";
 import { BrandInput } from "./BrandInput";
+import { GENDER_LABEL, GENDERS, genderOf, type Gender } from "@/lib/gender";
 
 type ProductRow = Tables<"products"> & { product_sizes: Tables<"product_sizes">[]; product_images: Tables<"product_images">[] };
 const sortedImages = (p: ProductRow): DraftImage[] =>
@@ -35,6 +36,7 @@ const blank = () => ({
   brandText: "",
   category: "designer",
   scent_family: "Woody",
+  gender: null as Gender | null,
   notes: "",
   description: "",
   images: [] as DraftImage[],
@@ -77,6 +79,8 @@ export function ProductsAdmin() {
         brands: brands.length > 0 ? brands : ["Qayzan"],
         category: d.category,
         scent_family: d.scent_family,
+        // Left out while unassigned, so editing an older perfume never changes it.
+        ...(d.gender ? { gender: d.gender } : {}),
         notes: d.notes.trim(),
         description: d.description.trim(),
         is_featured: d.is_featured,
@@ -138,6 +142,7 @@ export function ProductsAdmin() {
     if (!draft) return;
     setError("");
     if (draft.name.trim().length < 2) return setError("Enter the perfume name.");
+    if (!draft.id && !draft.gender) return setError("Choose a gender: Male, Female or Unisex.");
     const hasSize = draft.sizes.some((s) => num(s.ml) > 0 && num(s.price) > 0);
     if (!hasSize) return setError("Add at least one decant size with a price.");
     const priced = draft.sizes.filter((s) => num(s.price) > 0 && num(s.ml) > 0);
@@ -172,7 +177,7 @@ export function ProductsAdmin() {
               </div>
               <div className="min-w-0">
                 <h3 className="truncate font-display text-2xl text-cream">{p.name}</h3>
-                <p className="text-xs text-muted-foreground">{brandsOf(p).join(", ")} · {p.product_images.length === 0 ? "No pictures" : `${p.product_images.length} picture${p.product_images.length === 1 ? "" : "s"}`}</p>
+                <p className="text-xs text-muted-foreground">{brandsOf(p).join(", ")} · {genderOf(p.gender) ? GENDER_LABEL[genderOf(p.gender)!] : "Gender not set"} · {p.product_images.length === 0 ? "No pictures" : `${p.product_images.length} picture${p.product_images.length === 1 ? "" : "s"}`}</p>
               </div>
               {!p.is_active ? <span className="shrink-0 self-start border border-border px-2 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">Hidden</span> : null}
             </div>
@@ -195,6 +200,7 @@ export function ProductsAdmin() {
                     brandText: "",
                     category: p.category,
                     scent_family: p.scent_family,
+                    gender: genderOf(p.gender),
                     notes: p.notes,
                     description: p.description,
                     images: sortedImages(p),
@@ -228,6 +234,17 @@ export function ProductsAdmin() {
                 <Pick label="Scent family" value={draft.scent_family} onChange={(v) => set("scent_family", v)} options={SCENTS} />
               </Labeled>
             </div>
+            <fieldset>
+              <legend className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Gender</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {GENDERS.map((g) => (
+                  <label key={g} className={`flex min-h-11 cursor-pointer items-center gap-2 border px-4 text-sm has-focus-visible:outline-2 has-focus-visible:outline-copper ${draft.gender === g ? "border-copper bg-copper/10 text-copper" : "border-border text-cream"}`}>
+                    <input type="radio" name="gender" className="accent-copper" checked={draft.gender === g} onChange={() => set("gender", g)} />
+                    {GENDER_LABEL[g]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <Labeled label="Notes" hint="For example: Fresh • Aquatic • Aromatic">
               <input className="field" maxLength={160} value={draft.notes} onChange={(e) => set("notes", e.target.value)} />
             </Labeled>
