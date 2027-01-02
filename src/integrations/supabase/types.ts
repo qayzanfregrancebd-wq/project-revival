@@ -308,6 +308,7 @@ export type Database = {
       products: {
         Row: {
           brand: string
+          brands: string[]
           category: string
           created_at: string
           description: string
@@ -326,6 +327,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           brand?: string
+          brands?: string[]
           category?: string
           created_at?: string
           description?: string
@@ -343,6 +345,7 @@ export type Database = {
         }
         Update: {
           brand?: string
+          brands?: string[]
           category?: string
           created_at?: string
           description?: string

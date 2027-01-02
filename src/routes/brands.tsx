@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { meta, PageHeader, ProductGrid } from "@/components/site/PageHeader";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useStore } from "@/hooks/use-store";
+import { allBrands, hasBrand } from "@/lib/brands";
 
 export const Route = createFileRoute("/brands")({
   head: () => ({ meta: meta("Perfume Brands | Qayzan Fragrance", "Shop perfumes by brand at Qayzan Fragrance: Lattafa, Rasasi, Afnan, Kenzo and Qayzan.") }),
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/brands")({
 
 function BrandsPage() {
   const { products } = useStore();
-  const brands = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
+  const brands = allBrands(products);
   return (
     <>
       <PageHeader eyebrow="The Houses" title="Brands">
@@ -30,14 +31,14 @@ function BrandsPage() {
           <section key={b} id={encodeURIComponent(b)} className="scroll-mt-24">
             <div className="flex items-end justify-between gap-4 border-b border-border pb-3" data-reveal>
               <h2 className="text-[clamp(2rem,1.5rem+2vw,3.5rem)] text-cream">{b}</h2>
-              <Link to="/shop" search={{ q: b }} className="link-arrow shrink-0">
+              <Link to="/shop" search={{ brand: b }} className="link-arrow shrink-0">
                 View all <ArrowRight className="size-4" />
               </Link>
             </div>
             <div className="mt-5">
               <ProductGrid>
                 {products
-                  .filter((p) => p.brand === b)
+                  .filter((p) => hasBrand(p, b))
                   .map((p, i) => (
                     <ProductCard key={p.id} product={p} index={i} />
                   ))}

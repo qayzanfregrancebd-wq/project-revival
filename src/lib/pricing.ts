@@ -26,6 +26,8 @@ export interface Product {
   slug: string;
   name: string;
   brand: string;
+  /** Every brand; the first one is also `brand`. */
+  brands?: string[] | undefined;
   category: string;
   scentFamily: string;
   notes: string;

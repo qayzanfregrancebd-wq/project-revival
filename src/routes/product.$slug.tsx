@@ -10,13 +10,15 @@ import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
 import { bagMl, discountLabel, formatTaka, MAX_QTY, sizeLabel, unitMl } from "@/lib/pricing";
 import { getStorefront } from "@/lib/storefront.functions";
+import { BrandLinks } from "@/components/site/BrandLinks";
+import { brandsOf } from "@/lib/brands";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ params }) => {
     const { products } = await getStorefront();
     const product = products.find((p) => p.slug === params.slug);
     if (!product) throw notFound();
-    return { name: product.name, brand: product.brand, description: product.description };
+    return { name: product.name, brand: brandsOf(product).join(", "), description: product.description };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -125,7 +127,7 @@ function ProductPage() {
             <Link to="/shop" className="hover:text-copper">
               Shop
             </Link>{" "}
-            / <span className="text-copper">{product.brand}</span>
+            / <BrandLinks product={product} />
           </nav>
           <h1 className="mt-3 text-[clamp(2.4rem,1.6rem+3vw,4.5rem)] text-cream">{product.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{product.notes}</p>

@@ -14,6 +14,7 @@ import {
 import { sizeLabel } from "@/lib/pricing";
 import { Labeled, Modal } from "./ui";
 import { matches, NoResults, SearchBar, useSearch } from "./search";
+import { brandsOf } from "@/lib/brands";
 
 const TYPES: Record<string, string> = {
   initial: "Initial stock",
@@ -53,9 +54,9 @@ export function InventoryAdmin() {
   const brands = useQuery({
     queryKey: ["admin", "inventory-brands"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("id, brand");
+      const { data, error } = await supabase.from("products").select("*");
       if (error) throw error;
-      return new Map(data.map((p) => [p.id, p.brand]));
+      return new Map(data.map((p) => [p.id, brandsOf(p).join(" ")]));
     },
   });
   const current = rows.data?.find((r) => r.product_id === open) ?? null;

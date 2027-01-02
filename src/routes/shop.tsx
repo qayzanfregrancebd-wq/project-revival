@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { EmptyState, meta, PageHeader, ProductGrid } from "@/components/site/PageHeader";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useStore } from "@/hooks/use-store";
+import { brandsOf, hasBrand } from "@/lib/brands";
 
 const CATEGORIES = [
   { id: "designer", label: "Designer & Niche" },
@@ -14,6 +15,7 @@ interface ShopSearch {
   category?: string;
   scent?: string;
   q?: string;
+  brand?: string;
 }
 
 export const Route = createFileRoute("/shop")({
@@ -25,6 +27,8 @@ export const Route = createFileRoute("/shop")({
     if (typeof category === "string" && category) out.category = category.slice(0, 40);
     if (typeof scent === "string" && scent) out.scent = scent.slice(0, 40);
     if (typeof q === "string" && q) out.q = q.slice(0, 60);
+    const brand = s["brand"];
+    if (typeof brand === "string" && brand) out.brand = brand.slice(0, 80);
     return out;
   },
   head: () => ({ meta: meta("Shop Perfumes | Qayzan Fragrance", "Browse designer, niche and Middle Eastern perfumes at Qayzan Fragrance. Cash on Delivery across Bangladesh.") }),
@@ -43,9 +47,10 @@ function ShopPage() {
   const q = (search.q ?? "").toLowerCase();
   const list = products.filter(
     (p) =>
+      (!search.brand || hasBrand(p, search.brand)) &&
       (!search.category || p.category === search.category) &&
       (!search.scent || p.scentFamily.toLowerCase() === search.scent.toLowerCase()) &&
-      (!q || `${p.name} ${p.brand} ${p.notes}`.toLowerCase().includes(q)),
+      (!q || `${p.name} ${brandsOf(p).join(" ")} ${p.notes}`.toLowerCase().includes(q)),
   );
   const without = (key: keyof ShopSearch): ShopSearch => {
     const next = { ...search };
@@ -98,6 +103,12 @@ function ShopPage() {
             />
           </label>
         </div>
+
+        {search.brand ? (
+          <Link to="/shop" search={without("brand")} aria-label={`Remove brand filter ${search.brand}`} className={`${chip(true)} mt-4 gap-2`}>
+            {search.brand} <span aria-hidden>×</span>
+          </Link>
+        ) : null}
 
         <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">
           {list.length} {list.length === 1 ? "perfume" : "perfumes"}

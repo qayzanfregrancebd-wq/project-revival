@@ -9,6 +9,7 @@ import type { ProductDiscount } from "@/lib/discounts";
 import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { num } from "./ui";
 import { matches, NoResults, SearchBar, useSearch } from "./search";
+import { brandsOf } from "@/lib/brands";
 
 const KEY = ["admin", "discounts"];
 // The generated database types do not include the discount table.
@@ -29,7 +30,7 @@ export function DiscountAdmin() {
       const [p, d] = await Promise.all([
         supabase
           .from("products")
-          .select("id, name, brand, product_sizes(*)")
+          .select("*, product_sizes(*)")
           .order("created_at"),
         discounts().select("*"),
       ]);
@@ -39,7 +40,7 @@ export function DiscountAdmin() {
       return p.data.map((r) => ({
         id: r.id,
         name: r.name,
-        brand: r.brand,
+        brand: brandsOf(r).join(", "),
         sizes: r.product_sizes
           .map((s) => ({ id: s.id, ml: s.size_ml, multiplier: (s as { multiplier?: number }).multiplier ?? 1, price: s.price }))
           .sort((a, b) => a.ml - b.ml || a.multiplier - b.multiplier),

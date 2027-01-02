@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { useStore } from "@/hooks/use-store";
 import { cheapestSize, discountLabel, formatTaka, type Product } from "@/lib/pricing";
 import { ProductPic } from "./Pic";
+import { BrandLinks } from "./BrandLinks";
 
 /** What a card shows for a perfume: its smallest decant. size is null when no sizes are set yet. */
 export function useCardPrice(product: Product) {
@@ -59,7 +60,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         {soldOut ? <span className="absolute right-2 top-2 z-[5] bg-background/80 px-2 py-1 text-[0.65rem] uppercase tracking-widest text-muted-foreground">Out of stock</span> : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
-        <p className="truncate text-[0.68rem] uppercase tracking-[0.2em] text-copper">{product.brand}</p>
+        <p className="truncate text-[0.68rem] uppercase tracking-[0.2em] text-copper"><BrandLinks product={product} /></p>
         <h3 className="mt-1 text-[clamp(1.05rem,0.9rem+0.6vw,1.4rem)] leading-tight text-cream">
           <Link to="/product/$slug" params={{ slug: product.slug }}>
             {product.name}

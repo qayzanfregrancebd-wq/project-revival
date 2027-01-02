@@ -9,6 +9,8 @@ import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { ProductImagesField, type DraftImage } from "./ProductImagesField";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
 import { matches, NoResults, SearchBar, useSearch } from "./search";
+import { addBrand, allBrands, brandsOf } from "@/lib/brands";
+import { BrandInput } from "./BrandInput";
 
 type ProductRow = Tables<"products"> & { product_sizes: Tables<"product_sizes">[]; product_images: Tables<"product_images">[] };
 const sortedImages = (p: ProductRow): DraftImage[] =>
@@ -28,7 +30,9 @@ const blank = () => ({
   id: null as string | null,
   name: "",
   slug: "",
-  brand: "",
+  brands: [] as string[],
+  /** Typed in the brand box and not yet added; saved too, so it is never lost. */
+  brandText: "",
   category: "designer",
   scent_family: "Woody",
   notes: "",
@@ -57,6 +61,7 @@ export function ProductsAdmin() {
       return data as ProductRow[];
     },
   });
+  const known = allBrands(products.data ?? []);
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["admin"] });
     await router.invalidate();
@@ -64,10 +69,12 @@ export function ProductsAdmin() {
 
   const save = useMutation({
     mutationFn: async (d: Draft) => {
+      const brands = addBrand(d.brands, d.brandText, known);
       const row = {
         name: d.name.trim(),
         slug: slugify(d.slug || d.name),
-        brand: d.brand.trim() || "Qayzan",
+        brand: brands[0] ?? "Qayzan",
+        brands: brands.length > 0 ? brands : ["Qayzan"],
         category: d.category,
         scent_family: d.scent_family,
         notes: d.notes.trim(),
@@ -124,7 +131,7 @@ export function ProductsAdmin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const shown = (products.data ?? []).filter((p) => matches(search.query, p.name, p.brand));
+  const shown = (products.data ?? []).filter((p) => matches(search.query, p.name, ...brandsOf(p)));
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -165,7 +172,7 @@ export function ProductsAdmin() {
               </div>
               <div className="min-w-0">
                 <h3 className="truncate font-display text-2xl text-cream">{p.name}</h3>
-                <p className="text-xs text-muted-foreground">{p.brand} · {p.product_images.length === 0 ? "No pictures" : `${p.product_images.length} picture${p.product_images.length === 1 ? "" : "s"}`}</p>
+                <p className="text-xs text-muted-foreground">{brandsOf(p).join(", ")} · {p.product_images.length === 0 ? "No pictures" : `${p.product_images.length} picture${p.product_images.length === 1 ? "" : "s"}`}</p>
               </div>
               {!p.is_active ? <span className="shrink-0 self-start border border-border px-2 py-1 text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">Hidden</span> : null}
             </div>
@@ -184,7 +191,8 @@ export function ProductsAdmin() {
                     id: p.id,
                     name: p.name,
                     slug: p.slug,
-                    brand: p.brand,
+                    brands: brandsOf(p),
+                    brandText: "",
                     category: p.category,
                     scent_family: p.scent_family,
                     notes: p.notes,
@@ -212,9 +220,7 @@ export function ProductsAdmin() {
               <Labeled label="Name">
                 <input className="field" maxLength={120} value={draft.name} onChange={(e) => set("name", e.target.value)} />
               </Labeled>
-              <Labeled label="Brand">
-                <input className="field" maxLength={80} value={draft.brand} onChange={(e) => set("brand", e.target.value)} />
-              </Labeled>
+              <BrandInput brands={draft.brands} typed={draft.brandText} known={known} onBrands={(v) => set("brands", v)} onTyped={(v) => set("brandText", v)} />
               <Labeled label="Collection">
                 <Pick label="Collection" value={draft.category} onChange={(v) => set("category", v)} options={CATEGORIES} />
               </Labeled>
