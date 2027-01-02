@@ -6,6 +6,7 @@ import { PromoModal } from "@/components/site/PromoPopup";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { IMAGE_BUCKET, imageExtension, imageLinkProblem, imageProblem } from "@/lib/image-rules";
+import { destinationProblem } from "@/lib/link";
 import { promoImageUrl, type Promo } from "@/lib/promo";
 import { DeleteButton, Labeled, num, Pick } from "./ui";
 
@@ -47,6 +48,9 @@ function Form({ saved }: { saved: Promo }) {
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState(saved.image_path?.startsWith("https://") ? saved.image_path : "");
+  const [destination, setDestination] = useState(saved.link_url ?? "");
+  const goTo = destination.trim();
+  const goToError = destinationProblem(goTo);
   const [radius, setRadius] = useState(saved.corner_radius ?? 20);
   // A link counts only once its picture has loaded. A chosen file takes priority over it.
   const [linkState, setLinkState] = useState<{ url: string; ok: boolean } | null>(null);
@@ -86,6 +90,10 @@ function Form({ saved }: { saved: Promo }) {
       if (newLink && !linkReady) throw new Error("The image link has not loaded. Use a link that opens the picture itself.");
       if (d.enabled && !file && !newLink && !d.image_path) throw new Error("Add a poster before turning the popup on.");
       if (d.starts_at && d.ends_at && d.ends_at <= d.starts_at) throw new Error("The end date must be after the start date.");
+      if (goToError) throw new Error(goToError);
+      // The column arrives with database/promo_popup_link.sql. Until then everything else still saves.
+      const hasColumn = "link_url" in saved;
+      if (goTo && !hasColumn) throw new Error("Run database/promo_popup_link.sql in Supabase, then reload this page.");
       let path = newLink || d.image_path;
       if (file) {
         path = `popups/${crypto.randomUUID()}.${imageExtension(file.type)}`;
@@ -93,7 +101,7 @@ function Form({ saved }: { saved: Promo }) {
         if (up.error) throw new Error("The poster upload failed. Please try again.");
       }
       try {
-        await writeRow({ enabled: d.enabled, image_path: path, frequency: d.frequency, delay_seconds: Math.min(120, num(d.delay)), starts_at: fromLocal(d.starts_at), ends_at: fromLocal(d.ends_at), pages: d.pages, show_desktop: d.show_desktop, show_tablet: d.show_tablet, show_mobile: d.show_mobile, include_checkout: d.include_checkout, corner_radius: radius });
+        await writeRow({ enabled: d.enabled, image_path: path, frequency: d.frequency, delay_seconds: Math.min(120, num(d.delay)), starts_at: fromLocal(d.starts_at), ends_at: fromLocal(d.ends_at), pages: d.pages, show_desktop: d.show_desktop, show_tablet: d.show_tablet, show_mobile: d.show_mobile, include_checkout: d.include_checkout, corner_radius: radius, ...(hasColumn ? { link_url: goTo || null } : {}) });
       } catch (e) {
         if (file && path) await removeFile(path);
         throw e;
@@ -105,10 +113,11 @@ function Form({ saved }: { saved: Promo }) {
 
   const remove = () =>
     run(async () => {
-      await writeRow({ enabled: false, image_path: null });
+      await writeRow({ enabled: false, image_path: null, ...("link_url" in saved ? { link_url: null } : {}) });
       if (saved.image_path) await removeFile(saved.image_path);
       set({ enabled: false, image_path: null });
       setLink("");
+      setDestination("");
     }, "Poster deleted and popup turned off");
 
   return (
@@ -148,6 +157,16 @@ function Form({ saved }: { saved: Promo }) {
           {local ? <img src={local} alt="New poster, not yet published" className="h-auto w-full max-w-60 border border-copper" /> : null}
           {next || current ? <div><button type="button" className="btn-ghost" onClick={() => setPreview(true)}>Preview popup</button></div> : null}
         </div>
+      </div>
+      <div className="grid gap-2">
+        <Labeled label="Destination link (optional)" hint="For example /product/hawas-ice. Empty: the poster is not clickable.">
+          <input className="field" value={destination} onChange={(e) => setDestination(e.target.value)} />
+        </Labeled>
+        {goToError ? <p role="alert" className="text-sm text-destructive">{goToError}</p> : null}
+        {goTo && !goToError ? (
+          <p className="break-all text-sm text-copper">A click opens, in the same tab: {new URL(goTo, window.location.origin).href}</p>
+        ) : null}
+        {goTo ? <div><button type="button" className="btn-ghost" onClick={() => setDestination("")}>Remove link</button></div> : null}
       </div>
       <Labeled label={`Rounded corners: ${radius}px`}>
         <input type="range" min={0} max={48} className="w-full max-w-sm accent-current text-copper" value={radius} onChange={(e) => setRadius(Number(e.target.value))} />

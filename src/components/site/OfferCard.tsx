@@ -4,6 +4,7 @@ import type { CSSProperties, MouseEvent } from "react";
 import { toast } from "sonner";
 import { useCart } from "@/hooks/use-cart";
 import { useStore } from "@/hooks/use-store";
+import { followInApp } from "@/lib/link";
 import { discountLabel, formatTaka, type Offer, type OfferType, type Product } from "@/lib/pricing";
 import { Countdown } from "./Countdown";
 import { Pic, ProductPic } from "./Pic";
@@ -158,13 +159,8 @@ function PlainOfferCard({ offer, index = 0 }: { offer: Offer; index?: number }) 
 /** A ready-made poster, whole and in its own shape. A click follows its link or shows the details. */
 function PosterOffer({ offer }: { offer: Offer }) {
   const router = useRouter();
-  // Links to this shop (short or full address) change page without a reload. Others load normally, in the same tab.
   const follow = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const url = new URL(e.currentTarget.href);
-    if (url.origin !== window.location.origin || url.pathname.startsWith("/api/")) return;
-    e.preventDefault();
-    router.history.push(url.pathname + url.search + url.hash);
+    followInApp(e, (path) => router.history.push(path));
   };
   const picture = (
     <img

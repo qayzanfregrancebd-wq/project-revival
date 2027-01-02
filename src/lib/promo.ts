@@ -12,6 +12,8 @@ export interface Promo {
   include_checkout: boolean;
   /** Rounded corners of the popup, in pixels. */
   corner_radius?: number;
+  /** Where a click on the popup picture goes. Empty: the picture is not clickable. */
+  link_url?: string | null;
 }
 
 /** `path` is an uploaded file in storage, or a pasted https link. */
