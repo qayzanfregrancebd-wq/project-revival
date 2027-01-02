@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { formatTaka, sizeLabel } from "@/lib/pricing";
 import { ProductImagesField, type DraftImage } from "./ProductImagesField";
+import { FragranceEditor, type ChangeFragrance } from "./FragranceEditor";
+import { cleanFragrance, fragranceProblem, isBlank, parseFragrance } from "@/lib/fragrance";
+import type { Json } from "@/integrations/supabase/types";
 import { DeleteButton, Labeled, Modal, num, Pick } from "./ui";
 import { matches, NoResults, SearchBar, useSearch } from "./search";
 import { addBrand, allBrands, brandsOf } from "@/lib/brands";
@@ -44,6 +47,9 @@ const blank = () => ({
   legacy_url: "",
   is_featured: false,
   is_active: true,
+  fragrance: parseFragrance(null),
+  /** False when the database has no fragrance column yet. */
+  fragranceStored: true,
   sizes: DEFAULT_SIZES.map((ml): SizeDraft => ({ id: null, ml: String(ml), multiplier: "1", price: "" })),
 });
 type Draft = ReturnType<typeof blank>;
@@ -53,6 +59,20 @@ export function ProductsAdmin() {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState("");
+  /** The form as it was opened, to notice unsaved changes. */
+  const [opened, setOpened] = useState("");
+  const [leaving, setLeaving] = useState(false);
+  const [uploads, setUploads] = useState(0);
+  const open = (d: Draft) => {
+    setError("");
+    setLeaving(false);
+    setOpened(JSON.stringify(d));
+    setDraft(d);
+  };
+  const requestClose = () => {
+    if (draft && (uploads > 0 || JSON.stringify(draft) !== opened)) setLeaving(true);
+    else setDraft(null);
+  };
 
   const search = useSearch();
   const products = useQuery({
@@ -85,6 +105,8 @@ export function ProductsAdmin() {
         description: d.description.trim(),
         is_featured: d.is_featured,
         is_active: d.is_active,
+        // Saved with the perfume in one step. Left out while there is no column for it and nothing to store.
+        ...(d.fragranceStored || !isBlank(d.fragrance) ? { fragrance: cleanFragrance(d.fragrance) as unknown as Json } : {}),
       };
       let id = d.id;
       if (id) {
@@ -121,7 +143,7 @@ export function ProductsAdmin() {
       setDraft(null);
       await refresh();
     },
-    onError: (e: Error) => setError(e.message.includes("duplicate") ? "Another perfume already uses this link name or size." : e.message),
+    onError: (e: Error) => setError(/fragrance.*(column|schema cache)|column.*fragrance/i.test(e.message) ? "The fragrance profile needs a database update first: run database/add_fragrance_profile.sql in Supabase. Nothing was saved." : e.message.includes("duplicate") ? "Another perfume already uses this link name or size." : e.message),
   });
   const del = useMutation({
     mutationFn: async (id: string) => {
@@ -148,8 +170,11 @@ export function ProductsAdmin() {
     const priced = draft.sizes.filter((s) => num(s.price) > 0 && num(s.ml) > 0);
     if (priced.some((s) => num(s.multiplier) < 1 || num(s.multiplier) > 100)) return setError("Multiplier must be a whole number from 1 to 100.");
     if (new Set(priced.map((s) => `${num(s.ml)}x${num(s.multiplier)}`)).size < priced.length) return setError("Two rows have the same size and multiplier.");
+    const problem = fragranceProblem(draft.fragrance);
+    if (problem) return setError(problem);
     save.mutate(draft);
   };
+  const setFragrance: ChangeFragrance = (update) => setDraft((d) => (d ? { ...d, fragrance: update(d.fragrance) } : d));
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d));
   const setSize = (i: number, k: keyof Omit<SizeDraft, "id">, v: string) => setDraft((d) => (d ? { ...d, sizes: d.sizes.map((s, j) => (j === i ? { ...s, [k]: v } : s)) } : d));
 
@@ -157,7 +182,7 @@ export function ProductsAdmin() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Each perfume is sold in its own decant sizes.</p>
-        <button type="button" className="btn" onClick={() => { setError(""); setDraft(blank()); }}>
+        <button type="button" className="btn" onClick={() => open({ ...blank(), fragranceStored: Boolean(products.data?.[0] && "fragrance" in products.data[0]) })}>
           New perfume
         </button>
       </div>
@@ -191,8 +216,7 @@ export function ProductsAdmin() {
                 type="button"
                 className="btn-ghost min-h-11 px-3 text-[0.7rem]"
                 onClick={() => {
-                  setError("");
-                  setDraft({
+                  open({
                     id: p.id,
                     name: p.name,
                     slug: p.slug,
@@ -207,6 +231,8 @@ export function ProductsAdmin() {
                     legacy_url: p.product_images.length === 0 ? (p.image_url ?? "") : "",
                     is_featured: p.is_featured,
                     is_active: p.is_active,
+                    fragrance: parseFragrance((p as { fragrance?: unknown }).fragrance),
+                    fragranceStored: "fragrance" in p,
                     sizes: [...p.product_sizes].sort((a, b) => a.size_ml - b.size_ml).map((s) => ({ id: s.id, ml: String(s.size_ml), multiplier: String((s as { multiplier?: number }).multiplier ?? 1), price: String(s.price) })),
                   });
                 }}
@@ -219,7 +245,7 @@ export function ProductsAdmin() {
         ))}
       </ul>
 
-      <Modal open={draft !== null} onClose={() => setDraft(null)} title={draft?.id ? "Edit perfume" : "New perfume"} description="Prices are in ৳. Sizes left without a price are not sold. Stock is shared by all sizes: manage it in Inventory.">
+      <Modal open={draft !== null} onClose={requestClose} title={draft?.id ? "Edit perfume" : "New perfume"} description="Prices are in ৳. Sizes left without a price are not sold. Stock is shared by all sizes: manage it in Inventory.">
         {draft ? (
           <form onSubmit={onSubmit} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -289,17 +315,30 @@ export function ProductsAdmin() {
                 Show in Most Loved Scents
               </label>
             </div>
+            <FragranceEditor key={draft.id ?? "new"} value={draft.fragrance} onChange={setFragrance} onBusy={(n) => setUploads((u) => u + n)} />
+            {!draft.fragranceStored ? <p className="text-xs text-copper">To save the fragrance profile, first run database/add_fragrance_profile.sql in Supabase.</p> : null}
             {error ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
             ) : null}
+            {leaving ? (
+              <div role="alert" className="flex flex-wrap items-center justify-end gap-2 border border-destructive p-3 text-sm text-cream">
+                <span className="mr-auto">You have unsaved changes.</span>
+                <button type="button" className="btn-ghost" onClick={() => setLeaving(false)}>
+                  Keep editing
+                </button>
+                <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>
+                  Discard changes
+                </button>
+              </div>
+            ) : null}
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>
+              <button type="button" className="btn-ghost" onClick={requestClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn" disabled={save.isPending}>
-                {save.isPending ? "Saving…" : "Save perfume"}
+              <button type="submit" className="btn" disabled={save.isPending || uploads > 0}>
+                {uploads > 0 ? "Uploading picture…" : save.isPending ? "Saving…" : "Save perfume"}
               </button>
             </div>
           </form>
