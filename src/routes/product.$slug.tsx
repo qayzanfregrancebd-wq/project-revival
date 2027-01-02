@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { meta } from "@/components/site/PageHeader";
 import { ProductPic } from "@/components/site/Pic";
+import { FragranceProfile } from "@/components/site/FragranceProfile";
 import { GenderTag } from "@/components/site/GenderTag";
 import { DiscountBadge, PriceTag } from "@/components/site/ProductCard";
 import { orderItemText, useSiteOrigin, whatsappLink } from "@/components/site/whatsapp";
@@ -211,6 +212,12 @@ function ProductPage() {
           </div>
         </div>
       </div>
+
+      {product.fragrance ? (
+        <div className="wrap mt-[clamp(3rem,6vw,5rem)]">
+          <FragranceProfile key={product.id} profile={product.fragrance} />
+        </div>
+      ) : null}
 
       {/* Sticky "Add to bag" on phones and tablets. */}
       {size ? (
